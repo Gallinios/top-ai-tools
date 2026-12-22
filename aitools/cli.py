@@ -73,6 +73,10 @@ def main(argv=None) -> int:
             export.write(conn, cfg, SITE_DATA)
             result["news"] = news.refresh(SITE_DATA.parent / "news.json")
             result["exported"] = True
+        elif os.environ.get("FORCE_EXPORT") or os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":  # a manual run always republishes the site
+            export.write(conn, cfg, SITE_DATA)
+            result["news"] = news.refresh(SITE_DATA.parent / "news.json")
+            result["exported"] = True
         print(json.dumps(result))
         return 0
     if args.cmd == "rank":
