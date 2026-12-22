@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
-from aitools import catalog, discover, export, monitor, ranking, refresh  # noqa: E402
+from aitools import catalog, discover, export, monitor, news, ranking, refresh  # noqa: E402
 from aitools.db import connect  # noqa: E402
 from aitools.github import GitHubClient  # noqa: E402
 from fakes import FakeGitHub, at  # noqa: E402
@@ -347,6 +347,27 @@ class TestMonitoringAndExport(Base):
         self.assertTrue(all(p["rank"] is None for p in archived))   # hidden from active rankings
         ranks = sorted(p["rank"] for p in active)
         self.assertEqual(ranks, list(range(1, 40)))
+
+class NewsTests(unittest.TestCase):
+    HITS = {"hits": [
+        {"objectID": "1", "title": "A new open model", "url": "https://www.example.com/a", "points": 300, "created_at": "2027-01-03T10:00:00Z"},
+        {"objectID": "2", "title": "Ask HN: no link", "url": None, "points": 900, "created_at": "2027-01-03T10:00:00Z"},
+    ]}
+
+    def test_collects_dedupes_and_skips_posts_without_a_link(self):
+        items = news.collect(lambda url: self.HITS)
+        self.assertEqual([i["title"] for i in items], ["A new open model"])
+        self.assertEqual(items[0]["source"], "example.com")
+
+    def test_failed_fetch_keeps_the_previous_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "news.json"
+            out.write_text("old")
+            def boom(url): raise OSError("offline")
+            self.assertEqual(news.refresh(out, boom), -1)
+            self.assertEqual(out.read_text(), "old")
+            self.assertEqual(news.refresh(out, lambda url: self.HITS), 1)
+            self.assertEqual(json.loads(out.read_text())["items"][0]["points"], 300)
 
 
 if __name__ == "__main__":

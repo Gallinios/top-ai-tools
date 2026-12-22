@@ -13,7 +13,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import catalog, discover, export, monitor, ranking, refresh, review
+from . import catalog, discover, export, monitor, news, ranking, refresh, review
 from .db import connect, utcnow
 from .github import GitHubClient
 
@@ -71,6 +71,7 @@ def main(argv=None) -> int:
         if result["cycle_completed"]:
             result["ranking"] = ranking.rebuild(conn, cfg, result["day"])
             export.write(conn, cfg, SITE_DATA)
+            result["news"] = news.refresh(SITE_DATA.parent / "news.json")
             result["exported"] = True
         print(json.dumps(result))
         return 0

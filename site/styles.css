@@ -398,3 +398,18 @@ input::placeholder { color: var(--ink-2); opacity: 1; }
 .hero-side .examples a { display: block; border-radius: 6px; padding: 0.35rem 0.6rem; font-size: 0.92rem; }
 .hero-side .mini { margin: 0; }
 @media (max-width: 62rem) { .hero-grid { grid-template-columns: 1fr; gap: 1rem; } }
+
+/* Smaller home side panel */
+.hero-grid { grid-template-columns: minmax(0, 1fr) 17rem; gap: 2.5rem; }
+.hero-side { padding: 0.8rem 0.9rem; margin-top: 2.4rem; font-size: 0.92rem; }
+.hero-side h2 { font-size: 0.95rem; }
+.hero-side .examples a { padding: 0.25rem 0.5rem; font-size: 0.85rem; }
+.hero-side .mini li { padding: 0.3rem 0; font-size: 0.88rem; }
+.hero-side .more { margin: 0.5rem 0 0; font-size: 0.88rem; }
+@media (max-width: 62rem) { .hero-grid { grid-template-columns: 1fr; } .hero-side { margin-top: 0.5rem; } }
+
+/* News */
+.news { list-style: none; padding: 0; margin: 1rem 0; max-width: 46rem; }
+.news li { padding: 0.8rem 0; border-bottom: 1px solid var(--rule); }
+.news li > a { font-weight: 650; font-size: var(--step-1); }
+.news .meta { display: block; color: var(--ink-2); font-size: 0.9rem; margin-top: 0.2rem; }

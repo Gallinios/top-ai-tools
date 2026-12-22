@@ -128,6 +128,7 @@
       else if (parts[0] === "guides" && parts[1]) view = guide(GUIDES.find((g) => g.slug === parts[1]));
       else if (parts[0] === "guides") view = guideIndex();
       else if (parts[0] === "about") view = about();
+      else if (parts[0] === "news") view = newsView();
       else if (parts[0] === "finder") view = finder(qs);
       else if (parts[0] === "favorites") view = favorites();
       else if (parts[0] === "compare") view = compare(parts[1]);
@@ -202,9 +203,9 @@
        </div>
        <aside class="hero-side" aria-label="Ideas to start with">
          <h2>Not sure where to start?</h2>
-         <ul class="examples">${["Transcribe a meeting recording privately", "Run a language model offline on my laptop", "Answer questions about my PDF documents", "Review my code and suggest fixes"].map((x) => `<li><a href="#/finder?q=${encodeURIComponent(x)}">${esc(x)}</a></li>`).join("")}</ul>
+         <ul class="examples">${["Transcribe a meeting privately", "Run a model offline on my laptop", "Answer questions about my PDFs"].map((x) => `<li><a href="#/finder?q=${encodeURIComponent(x)}">${esc(x)}</a></li>`).join("")}</ul>
          <h2>${hasGrowth ? "Trending this week" : "Newest projects"}</h2>
-         <ol class="mini">${(hasGrowth ? growers.slice(0, 4) : L.query(DATA.projects, { ...L.DEFAULTS, sort: "new" }, 4).items).map((p) => `<li><a href="${projectHref(p)}">${esc(p.name)}</a>${hasGrowth ? `<span class="num up">${signed(p.growth7)}</span>` : `<span class="num">★ ${fmt(p.stars)}</span>`}</li>`).join("")}</ol>
+         <ol class="mini">${(hasGrowth ? growers.slice(0, 3) : L.query(DATA.projects, { ...L.DEFAULTS, sort: "new" }, 3).items).map((p) => `<li><a href="${projectHref(p)}">${esc(p.name)}</a>${hasGrowth ? `<span class="num up">${signed(p.growth7)}</span>` : `<span class="num">★ ${fmt(p.stars)}</span>`}</li>`).join("")}</ol>
          <p class="more"><a href="#/tools?sort=${hasGrowth ? "growth" : "new"}">${hasGrowth ? "See all trending tools" : "See all new tools"}</a></p>
        </aside>
       </section>
@@ -388,6 +389,27 @@
           const i = $app.querySelector("#f-q");
           if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
         }
+      },
+    };
+  }
+
+  /* ---------- AI news (fetched daily by the pipeline, links to the original articles) ---------- */
+  let NEWS = null;
+  function newsView() {
+    const draw = (n) => {
+      const items = (n && n.items) || [];
+      return items.length ? `<p class="fine">Headlines about AI that people are discussing on Hacker News, updated ${esc(dateFmt(n.generated_at, true))}. Each link opens the original article on its own site.</p>
+        <ol class="news">${items.map((i) => `<li><a href="${esc(i.url)}" rel="noopener nofollow" target="_blank">${esc(i.title)}</a>
+          <span class="meta">${esc(i.source)} · ${esc(dateFmt(i.date))} · ${nf.format(i.points)} points · <a href="${esc(i.discussion)}" rel="noopener nofollow" target="_blank">discussion</a></span></li>`).join("")}</ol>`
+        : `<div class="empty" role="status"><p><strong>No headlines yet.</strong> The list is filled once a day by the automatic refresh, so it appears after the next completed daily cycle.</p></div>`;
+    };
+    return {
+      title: "AI news",
+      html: `<h1 tabindex="-1">AI news</h1><p class="lede">What is happening in AI, from the sources developers read.</p><div id="news-body"><p>Loading…</p></div>`,
+      after() {
+        const put = (n) => { const el = document.getElementById("news-body"); if (el) el.innerHTML = draw(n); };
+        if (NEWS) return put(NEWS);
+        fetch("data/news.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((n) => { NEWS = n; put(n); });
       },
     };
   }
