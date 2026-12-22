@@ -77,6 +77,10 @@
     const max = Math.max(1, ...tot.map((t) => t.s));
     return `<ul class="hbars">${tot.map((t) => `<li><a href="#/category/${t.c.slug}">${icon(t.c.slug, 16)}<span class="hb-name">${esc(t.c.name)}</span></a><span class="hb-track" aria-hidden="true"><span style="width:${(t.s / max * 100).toFixed(1)}%"></span></span><span class="num">${fmt(t.s)}</span></li>`).join("")}</ul>`;
   };
+  const getFavs = () => { try { return JSON.parse(localStorage.getItem("favs") || "[]").filter(Number.isInteger); } catch (_) { return []; } };
+  const isFav = (id) => getFavs().includes(id);
+  const favBtn = (p, cls = "") => `<button type="button" class="fav ${cls}" data-action="fav" data-id="${p.id}" aria-pressed="${isFav(p.id)}" aria-label="${isFav(p.id) ? "Remove" : "Save"} ${esc(p.name)} ${isFav(p.id) ? "from" : "to"} favorites" title="Favorite"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3 5 6.4 5c2 0 3.5 1.1 5.6 3.2C14.1 6.1 15.6 5 17.6 5 21 5 22.8 8.6 21.5 11.8 19.500 16.400 12 21 12 21z"/></svg></button>`;
+  const updateFavCount = () => { const n = getFavs().length, el = document.getElementById("fav-count"); if (el) el.textContent = n ? ` (${n})` : ""; };
   const getView = () => { try { return localStorage.getItem("view") === "cards" ? "cards" : "table"; } catch (_) { return "table"; } };
   const setPref = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
   const projectHref = (p) => `#/project/${p.id}/${p.name}`;
@@ -124,6 +128,7 @@
       else if (parts[0] === "guides" && parts[1]) view = guide(GUIDES.find((g) => g.slug === parts[1]));
       else if (parts[0] === "guides") view = guideIndex();
       else if (parts[0] === "about") view = about();
+      else if (parts[0] === "favorites") view = favorites();
       else if (parts[0] === "compare") view = compare(parts[1]);
       else view = notFound();
     } catch (err) {
@@ -229,17 +234,17 @@
   }
 
   /* ---------- list (All tools and Category) ---------- */
-  function cards(items, positions) {
+  function cards(items, positions, showNew) {
     return `<ul class="cards">${items.map((p) => {
       const cat = catBySlug.get(p.category);
       const g = p.growth7 === null || p.growth7 === undefined ? `<span class="na">Insufficient history</span>` : `<span class="num ${p.growth7 > 0 ? "up" : p.growth7 < 0 ? "down" : ""}">${signed(p.growth7)} this week</span>`;
       return `<li class="card">
         <div class="pn">${logo(p)}<div><a class="pname" href="${projectHref(p)}">${esc(p.name)}</a>${p.archived ? `<span class="flag">Archived</span>` : ""}
-          <div class="pos">#${positions.get(p.id) ?? "–"} · ${esc(cat ? cat.name : "")}${p.language ? " · " + esc(p.language) : ""}</div></div></div>
+          <div class="pos">#${positions.get(p.id) ?? "–"} · ${esc(cat ? cat.name : "")}${p.language ? " · " + esc(p.language) : ""}${showNew && p.created_at ? " · Created " + esc(dateFmt(p.created_at)) : ""}</div></div></div>
         <p class="psum">${esc(p.summary)}</p>
         <div class="cfoot"><span class="cstars">${p.stars === null ? "Unavailable" : "★ " + fmt(p.stars)}</span>${g}</div>
         <div class="cfoot"><label class="cmp"><input type="checkbox" data-compare="${p.id}"${picked.includes(p.id) ? " checked" : ""}><span>Compare<span class="sr-only"> ${esc(p.name)}</span></span></label>
-          <a class="gh" data-gh href="${esc(p.url)}" rel="noopener" target="_blank" aria-label="Open ${esc(p.name)} on GitHub (opens in a new tab)">GitHub</a></div>
+          ${favBtn(p)}<a class="gh" data-gh href="${esc(p.url)}" rel="noopener" target="_blank" aria-label="Open ${esc(p.name)} on GitHub (opens in a new tab)">GitHub</a></div>
       </li>`;
     }).join("")}</ul>`;
   }
@@ -265,7 +270,7 @@
         <td class="c-stars">${stars}${starBar(p.stars)}</td>
         ${compact ? "" : `<td class="c-growth${growthCol ? " sorted" : ""}">${growth}</td>`}
         ${compact ? "" : `<td class="c-cmp"><label class="cmp"><input type="checkbox" data-compare="${p.id}"${picked.includes(p.id) ? " checked" : ""}><span>Compare<span class="sr-only"> ${esc(p.name)}</span></span></label></td>`}
-        <td class="c-gh"><a class="gh" data-gh href="${esc(p.url)}" rel="noopener" target="_blank" aria-label="Open ${esc(p.name)} on GitHub (opens in a new tab)">GitHub</a></td>
+        <td class="c-gh">${favBtn(p)}<a class="gh" data-gh href="${esc(p.url)}" rel="noopener" target="_blank" aria-label="Open ${esc(p.name)} on GitHub (opens in a new tab)">GitHub</a></td>
       </tr>`;
     }).join("");
     return `<table class="ledger${compact ? " compact" : ""}">
@@ -294,9 +299,12 @@
 
     const catOpts = DATA.categories.map((c) => `<option value="${c.slug}"${state.cat === c.slug ? " selected" : ""}>${esc(c.name)}</option>`).join("");
     const langOpts = langs.map((l) => `<option value="${esc(l.lang)}"${state.lang === l.lang ? " selected" : ""}>${esc(l.lang)} (${l.n})</option>`).join("");
-    const filtered = state.q || state.lang || (!catSlug && state.cat) || state.status !== "active";
-    const sortLabel = state.sort === "growth" ? "stars gained in the last 7 days" : "total stars";
-    const dirLabel = state.dir === "asc" ? (state.sort === "growth" ? "smallest gain first" : "fewest first") : (state.sort === "growth" ? "largest gain first" : "most first");
+    const filtered = state.q || state.lang || state.lic || state.min || (!catSlug && state.cat) || state.status !== "active";
+    const sortLabel = state.sort === "growth" ? "stars gained in the last 7 days" : state.sort === "new" ? "creation date" : "total stars";
+    const lics = L.licenses(scope);
+    const licOpts = lics.map((l) => `<option value="${esc(l.lic)}"${state.lic === l.lic ? " selected" : ""}>${esc(l.lic)} (${l.n})</option>`).join("");
+    const minOpts = [1000, 5000, 10000, 50000, 100000].map((n) => `<option value="${n}"${state.min === n ? " selected" : ""}>${nf.format(n)}+ stars</option>`).join("");
+    const dirLabel = state.sort === "new" ? (state.dir === "asc" ? "oldest first" : "newest first") : state.dir === "asc" ? (state.sort === "growth" ? "smallest gain first" : "fewest first") : (state.sort === "growth" ? "largest gain first" : "most first");
     const noGrowthYet = state.sort === "growth" && !res.sorted.some((p) => p.growth7 !== null && p.growth7 !== undefined);
 
     const head = catSlug
@@ -304,6 +312,8 @@
          <h1 tabindex="-1" class="h1-ico">${icon(cat.slug, 30)}${esc(cat.name)}</h1>
          <p class="lede">For when you need to: ${esc(cat.task.toLowerCase())}.</p>
          <details class="guide-box" open><summary>How to choose</summary><p>${esc(cat.guide)}</p></details>`
+      : state.sort === "growth" ? `<h1 tabindex="-1">Trending AI tools</h1><p class="lede">Tools gaining the most stars over the last 7 days.</p>`
+      : state.sort === "new" ? `<h1 tabindex="-1">New AI tools</h1><p class="lede">Projects most recently created on GitHub.</p>`
       : `<h1 tabindex="-1">All tools</h1><p class="lede">Every published project, listed once. ${state.status === "active" ? "Archived projects are hidden from rankings; switch the status filter to see them." : ""}</p>`;
 
     const empty = `<div class="empty" role="status">
@@ -325,6 +335,8 @@
         <div class="ctl grow"><label for="f-q">Search names, summaries and tags</label><input id="f-q" name="q" type="search" value="${esc(state.q)}" autocomplete="off" data-keep="1"></div>
         ${catSlug ? "" : `<div class="ctl"><label for="f-cat">Category</label><select id="f-cat" name="cat"><option value="">All categories</option>${catOpts}</select></div>`}
         <div class="ctl"><label for="f-lang">Language</label><select id="f-lang" name="lang"><option value="">Any language</option>${langOpts}</select></div>
+        <div class="ctl"><label for="f-lic">License</label><select id="f-lic" name="lic"><option value="">Any license</option>${licOpts}</select></div>
+        <div class="ctl"><label for="f-min">Popularity</label><select id="f-min" name="min"><option value="0">Any number of stars</option>${minOpts}</select></div>
         <div class="ctl"><label for="f-status">Status</label><select id="f-status" name="status">
           <option value="active"${state.status === "active" ? " selected" : ""}>Active</option>
           <option value="archived"${state.status === "archived" ? " selected" : ""}>Archived</option>
@@ -333,6 +345,7 @@
           <div class="seg">
             <a href="${href({ sort: "stars", dir: "desc" })}"${state.sort === "stars" ? ' aria-current="true"' : ""}>Most stars</a>
             <a href="${href({ sort: "growth", dir: "desc" })}"${state.sort === "growth" ? ' aria-current="true"' : ""}>Stars gained this week</a>
+            <a href="${href({ sort: "new", dir: "desc" })}"${state.sort === "new" ? ' aria-current="true"' : ""}>Newest</a>
           </div>
           <a class="dir" href="${href({ dir: state.dir === "asc" ? "desc" : "asc" })}" aria-label="Reverse order (currently ${dirLabel})">${state.dir === "asc" ? "Ascending" : "Descending"}<span aria-hidden="true">${state.dir === "asc" ? "↑" : "↓"}</span></a>
         </fieldset>
@@ -342,12 +355,12 @@
         ${filtered && res.total ? `<a href="${base}">Reset filters</a>` : ""}</p>
       ${noGrowthYet ? `<p class="notice info">No project has seven days of history yet, so all are listed as “Insufficient history” in ID order. Weekly figures start on ${esc(dateFmt(DATA.refresh.growth_available_from))}.</p>` : ""}
       ${res.total ? `<div class="viewsw" role="group" aria-label="Layout"><button type="button" data-action="view-table" aria-pressed="${getView() === "table"}">Table</button><button type="button" data-action="view-cards" aria-pressed="${getView() === "cards"}">Cards</button></div>` : ""}
-      ${res.total ? (getView() === "cards" ? cards(res.items, res.positions) : table(res.items, state, res.positions, false)) : empty}
+      ${res.total ? (getView() === "cards" ? cards(res.items, res.positions, state.sort === "new") : table(res.items, state, res.positions, false)) : empty}
       ${pager}`,
       after() {
         const f = $app.querySelector("[data-form=controls]");
         const apply = (replace) => {
-          const s = { ...state, page: 1, q: f.q.value.trim(), lang: f.lang.value, status: f.status.value };
+          const s = { ...state, page: 1, q: f.q.value.trim(), lang: f.lang.value, lic: f.lic.value, min: +f.min.value, status: f.status.value };
           if (f.cat) s.cat = f.cat.value;
           go(base + L.serializeState(s, omit), replace);
         };
@@ -360,6 +373,19 @@
           if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
         }
       },
+    };
+  }
+
+  /* ---------- favorites (stored in this browser only) ---------- */
+  function favorites() {
+    const items = getFavs().map((id) => byId.get(id)).filter(Boolean);
+    const pos = new Map(items.slice().sort((a, b) => (b.stars || 0) - (a.stars || 0)).map((p, i) => [p.id, i + 1]));
+    return {
+      title: "Favorites",
+      html: `<h1 tabindex="-1">Favorites</h1>
+        <p class="lede">Tools you saved. They are stored only in this browser; clearing site data removes them.</p>
+        ${items.length ? `<p><a class="btn quiet" href="#/compare/${items.slice(0, 3).map((p) => p.id).join(",")}">Compare the first ${Math.min(3, items.length)}</a></p>${cards(items, pos, false)}`
+          : `<div class="empty"><p><strong>No favorites yet.</strong> Use the heart on any tool to save it here.</p><p><a class="btn" href="#/tools">Browse tools</a></p></div>`}`,
     };
   }
 
@@ -383,6 +409,7 @@
           <p class="lede">${esc(p.summary)}</p>
           <a class="btn primary" data-gh href="${esc(p.url)}" rel="noopener" target="_blank">Open ${esc(p.name)} on GitHub<span class="sr-only"> (opens in a new tab)</span></a>
           <button type="button" class="btn quiet" data-action="compare-add" data-id="${p.id}">${picked.includes(p.id) ? "Added to comparison" : "Add to comparison"}</button>
+          ${favBtn(p, "big")}
         </header>
         <div class="project-body">
           <section class="usecase">
@@ -575,6 +602,13 @@
     if (b.dataset.action === "view-cards" || b.dataset.action === "view-table") {
       setPref("view", b.dataset.action === "view-cards" ? "cards" : "table"); render();
     }
+    if (b.dataset.action === "fav") {
+      const id = +b.dataset.id; let f = getFavs();
+      f = f.includes(id) ? f.filter((x) => x !== id) : f.concat(id);
+      setPref("favs", JSON.stringify(f)); updateFavCount();
+      if (location.hash.startsWith("#/favorites")) render();
+      else document.querySelectorAll(`[data-action=fav][data-id="${id}"]`).forEach((el) => { const on = f.includes(id); el.setAttribute("aria-pressed", String(on)); });
+    }
     if (b.dataset.action === "compare-add") {
       const id = +b.dataset.id;
       if (!picked.includes(id) && picked.length < MAX_COMPARE) picked.push(id);
@@ -589,7 +623,7 @@
     }
   });
 
-  applyTheme(currentTheme());
+  applyTheme(currentTheme()); updateFavCount();
   window.addEventListener("hashchange", render);
 
   async function load() {

@@ -50,6 +50,7 @@ def build(conn, cfg: dict) -> dict:
             "language": r["language"],
             "license": r["license_spdx"],
             "pushed_at": r["pushed_at"],
+            "created_at": r["created_at"],
             "stars": stars,
             "forks": r["forks_count"],
             "growth7": weekly_growth(conn, r["github_id"], growth_day) if growth_day else None,

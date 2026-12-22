@@ -322,3 +322,18 @@ main > * { animation: fadein .25s ease-out both; }
 .bar span { transform-origin: right; animation: grow .6s ease-out both; }
 .logo { transition: transform .2s; } a:hover > .logo, .pn:hover .logo { transform: scale(1.06); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .linechart .line { stroke-dasharray: none; } }
+
+/* Favorites */
+.fav { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; padding: 0; margin-right: 0.4rem; background: transparent; color: var(--ink-2); border: 1px solid transparent; border-radius: 50%; cursor: pointer; transition: color .2s, transform .2s; }
+.fav svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.fav:hover { color: var(--ink); transform: scale(1.1); }
+.fav[aria-pressed="true"] { color: #e5484d; } .fav[aria-pressed="true"] svg { fill: currentColor; }
+.fav.big { width: 2.6rem; height: 2.6rem; border-color: var(--ink-2); vertical-align: middle; margin-left: 0.4rem; }
+.fav-count { font-variant-numeric: tabular-nums; }
+.c-gh { white-space: nowrap; }
+
+/* Search fields: readable text in both themes */
+input, select { color: var(--ink); }
+input::placeholder { color: var(--ink-2); opacity: 1; }
+:root[data-theme="dark"] input, :root[data-theme="dark"] select { color: #f4f7ff; background-color: var(--surface); }
+:root[data-theme="dark"] input::placeholder { color: #b9c6de; }
