@@ -7,6 +7,7 @@ cap = 1000             # published list size once the catalog is large enough
 watchlist_size = 100   # private challengers refreshed daily
 page_size = 25
 stale_after_hours = 30
+site_url = "https://gallinios.github.io/top-ai-tools"
 repo_url = "https://github.com/Gallinios/top-ai-tools"
 contact_email = ""                                      # TODO: set before launch
 maintainer_credit = "Built by Dimitris"

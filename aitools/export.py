@@ -6,6 +6,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from .db import get_state, iso, utcnow
+from . import seo
 from .ranking import latest_ranking, weekly_growth
 
 
@@ -112,4 +113,6 @@ def write(conn, cfg: dict, out: Path) -> dict:
     tmp = out.with_suffix(".tmp")
     tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
     tmp.replace(out)  # atomic: the site never reads a half-written file
+    if cfg["site"].get("site_url"):
+        seo.build(data, out.parent.parent, cfg["site"]["site_url"])  # crawlable pages, sitemap, robots
     return data
