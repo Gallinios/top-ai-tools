@@ -137,6 +137,27 @@ def ensure_cycle(conn, cfg: dict, now: datetime):
     return row
 
 
+def _reopen_for_new_approvals(conn, cfg, cycle):
+    """Projects approved after today's cycle froze its ID list would wait until tomorrow.
+    If a finished cycle has never-fetched approvals, append them and reopen it, so they
+    are fetched and published in the next run instead."""
+    ids = json.loads(cycle["ids"])
+    known = set(ids)
+    fresh = [r["github_id"] for r in conn.execute(
+        """SELECT e.github_id FROM editorial e LEFT JOIN repos r USING(github_id)
+           WHERE (r.github_id IS NULL OR (r.last_checked_at IS NULL AND r.status != 'gone'))
+             AND e.github_id NOT IN (SELECT github_id FROM exclusions)
+           ORDER BY e.github_id""") if r["github_id"] not in known]
+    room = cfg["refresh"]["batch_size"] * cfg["refresh"]["batch_hours"] - len(ids)
+    fresh = fresh[:max(room, 0)]
+    if not fresh:
+        return cycle
+    conn.execute("UPDATE cycles SET ids=?, completed_at=NULL, complete=0 WHERE day=?",
+                 (json.dumps(ids + fresh), cycle["day"]))
+    conn.commit()
+    return conn.execute("SELECT * FROM cycles WHERE day=?", (cycle["day"],)).fetchone()
+
+
 def run_batch(conn, client: GitHubClient, cfg: dict, now: datetime | None = None, sleep=time.sleep) -> dict:
     """Process one hourly batch. Safe to call repeatedly and after crashes."""
     now = now or utcnow()
@@ -147,6 +168,8 @@ def run_batch(conn, client: GitHubClient, cfg: dict, now: datetime | None = None
     conn.commit()
     result = {"day": day, "processed": 0, "ok": 0, "failed": 0, "stopped": None, "cycle_completed": False}
 
+    if cycle["completed_at"]:
+        cycle = _reopen_for_new_approvals(conn, cfg, cycle)
     if cycle["completed_at"]:
         result["stopped"] = "cycle already finished for today"
         _finish_run(conn, run_id, client, result, ok=bool(cycle["complete"]))

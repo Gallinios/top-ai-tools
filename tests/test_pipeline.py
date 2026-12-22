@@ -215,6 +215,21 @@ class TestResilience(Base):
         self.assertEqual(len(self.gh.calls), calls)
         self.assertIn("already finished", r["stopped"])
 
+    def test_new_approvals_reopen_a_finished_cycle(self):
+        self.run_full_day(DAY1)
+        calls = len(self.gh.calls)
+        rev = make_catalog(123)                       # three approvals arrive after the cycle finished
+        for i in range(120, 123):
+            self.gh.add(1000 + i, f"org{i}/tool{i}", 50 + i)
+        catalog.sync(self.conn, rev)
+        r = refresh.run_batch(self.conn, self.client, CFG, now=at(DAY1, 23), sleep=NOSLEEP)
+        self.assertEqual(r["processed"], 3)
+        self.assertTrue(r["cycle_completed"])
+        self.assertEqual(len(self.gh.calls) - calls, 3)
+        self.assertEqual(self.conn.execute("SELECT COUNT(*) FROM snapshots WHERE day=?", (DAY1,)).fetchone()[0], 123)
+        again = refresh.run_batch(self.conn, self.client, CFG, now=at(DAY1, 23), sleep=NOSLEEP)
+        self.assertIn("already finished", again["stopped"])
+
     def test_deleted_repo_hidden_after_confirmation(self):
         self.run_full_day(DAY1)
         ranking.rebuild(self.conn, CFG, DAY1)
