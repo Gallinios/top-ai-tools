@@ -12,7 +12,7 @@
 
 [meta]
 reviewed_by = "Directory maintainer"
-last_review = "2026-12-21"
+last_review = "2026-12-22"
 
 # ───────────────────────── Local models & inference ─────────────────────────
 
@@ -956,3 +956,416 @@ id = 655806940
 repo = "microsoft/generative-ai-for-beginners"
 reason = "Course material (course rule)."
 date = "2026-12-21"
+
+# ───────────────────────── Added 2026-12-22 (from the discovery queue) ─────────────────────────
+# Summaries are written from each repository's own description and topics. Check before publishing.
+
+[[project]]
+id = 787076358
+repo = "firecrawl/firecrawl"
+category = "search-retrieval"
+tags = ["scraping", "crawler", "api", "markdown", "agents"]
+summary = "A web scraping and crawling service that turns websites into clean, structured data for language models and agents."
+use_case = "Point it at a documentation site and feed the cleaned pages into a retrieval pipeline or an agent."
+
+[[project]]
+id = 1183888342
+repo = "stablyai/orca"
+category = "agents"
+tags = ["desktop-app", "mobile", "coding-agents", "orchestration"]
+summary = "A desktop, mobile and remote app that runs a fleet of coding agents such as Claude Code and Codex using your own subscriptions."
+use_case = "Run several coding agents side by side on different tasks and watch them from your phone."
+
+[[project]]
+id = 1200597263
+repo = "Graphify-Labs/graphify"
+category = "coding"
+tags = ["knowledge-graph", "code-analysis", "skill", "cli"]
+summary = "Turns a codebase together with its docs, SQL schemas, configs and PDFs into a queryable knowledge graph for coding assistants."
+use_case = "Ask an assistant how parts of a large repository connect, using the graph instead of reading every file."
+
+[[project]]
+id = 1031912724
+repo = "farion1231/cc-switch"
+category = "coding"
+tags = ["desktop-app", "cross-platform", "claude-code", "codex"]
+summary = "A cross-platform desktop app that manages Claude Code, Codex, OpenCode and other coding assistants from one place."
+use_case = "Switch between several coding assistants and their settings without editing config files by hand."
+
+[[project]]
+id = 599320067
+repo = "langflow-ai/langflow"
+category = "agents"
+tags = ["visual-builder", "workflow", "low-code", "server"]
+summary = "A tool for building and deploying AI agents and workflows, using a visual flow editor."
+use_case = "Wire a model, a vector store and a few tools into an agent by dragging blocks, then expose it as an API."
+
+[[project]]
+id = 770153867
+repo = "harry0703/MoneyPrinterTurbo"
+category = "image-video"
+tags = ["video", "automation", "short-video", "python"]
+summary = "Generates a short high-definition video from a topic or keyword using a language model and an automated workflow."
+use_case = "Type a topic and get a short narrated video draft to edit and publish."
+
+[[project]]
+id = 1206390571
+repo = "debpalash/VoiceStudio"
+category = "speech-audio"
+tags = ["local", "voice-cloning", "dubbing", "transcription", "desktop-app"]
+summary = "An open-source, fully local voice studio for voice cloning, voice design, video dubbing, dictation, transcription and audiobooks."
+use_case = "Dub a video or dictate text on your own machine, without sending audio to a cloud service."
+
+[[project]]
+id = 1035029907
+repo = "earendil-works/pi"
+category = "coding"
+tags = ["toolkit", "cli", "tui", "llm-api"]
+summary = "An AI agent toolkit that combines a unified LLM API, an agent loop, a terminal UI and a coding agent command-line tool."
+use_case = "Build your own coding agent on one interface to several model providers, or use the included CLI."
+
+[[project]]
+id = 1048065319
+repo = "thedotmack/claude-mem"
+category = "coding"
+tags = ["memory", "plugin", "context", "claude-code"]
+summary = "Records what your coding agent does during sessions, compresses it with AI and injects the relevant parts into later sessions."
+use_case = "Keep project context across days so the agent does not need the same background explained again."
+
+[[project]]
+id = 1170821064
+repo = "paperclipai/paperclip"
+category = "agents"
+tags = ["orchestration", "governance", "app", "management"]
+summary = "An open-source app for managing and orchestrating AI agents in a work setting."
+use_case = "Coordinate a team of agents on recurring tasks from a single dashboard."
+
+[[project]]
+id = 1165277268
+repo = "Panniantong/Agent-Reach"
+category = "agents"
+tags = ["cli", "web-access", "search", "social-media"]
+summary = "A command-line tool that lets an AI agent read and search Twitter, Reddit, YouTube, GitHub and Bilibili without paid API fees."
+use_case = "Let an agent research a topic across several social platforms from one command."
+
+[[project]]
+id = 1223170290
+repo = "nexu-io/open-design"
+category = "image-video"
+tags = ["design", "local-first", "prototypes", "agents"]
+summary = "A local-first, open-source workspace where AI agents create prototypes, websites, dashboards, presentations and images."
+use_case = "Describe an interface or a slide deck and iterate on it with an agent in one workspace."
+
+[[project]]
+id = 1177402105
+repo = "heygen-com/hyperframes"
+category = "image-video"
+tags = ["video-editing", "html", "ffmpeg", "agents"]
+summary = "An open-source AI video editor where you write HTML and render it to MP4, with Claude Code, Codex or a studio app."
+use_case = "Remake or edit a video by asking an agent to change the HTML scenes, then render the result."
+
+[[project]]
+id = 1153130349
+repo = "pingdotgg/t3code"
+category = "coding"
+tags = ["orchestration", "remote", "claude-code", "codex"]
+summary = "A tool for controlling Claude Code, Codex and other coding agents from any computer or phone."
+use_case = "Start or check a coding agent session on your workstation while you are away from it."
+
+[[project]]
+id = 1174820787
+repo = "karpathy/autoresearch"
+category = "model-dev"
+tags = ["research", "training", "agents", "gpu"]
+summary = "AI agents that run research automatically on single-GPU nanochat training setups."
+use_case = "See how an agent loop proposes and tests changes to a small model training run."
+
+[[project]]
+id = 262296122
+repo = "PaddlePaddle/PaddleOCR"
+category = "search-retrieval"
+tags = ["ocr", "document-parsing", "pdf", "toolkit"]
+summary = "A lightweight OCR toolkit that turns PDFs and images into structured data for language models."
+use_case = "Extract text and fields from scanned documents before indexing them for retrieval."
+
+[[project]]
+id = 1139971460
+repo = "rtk-ai/rtk"
+category = "coding"
+tags = ["cli", "tokens", "cost", "rust"]
+summary = "A command-line proxy, shipped as a single Rust binary, that cuts the tokens used by common developer commands when an LLM reads their output."
+use_case = "Shrink noisy command output in an agent session so it costs fewer tokens."
+
+[[project]]
+id = 1195360525
+repo = "OpenMontageInc/OpenMontage"
+category = "image-video"
+tags = ["video", "agents", "production", "ffmpeg"]
+summary = "An open-source video production system that turns plain-language prompts into complete videos."
+use_case = "Ask for a short explainer video and get a finished cut to review."
+
+[[project]]
+id = 798201435
+repo = "unclecode/crawl4ai"
+category = "search-retrieval"
+tags = ["crawler", "scraping", "markdown", "python", "api"]
+summary = "An open-source web crawler and data extraction tool that prepares pages for language models, with an optional hosted API."
+use_case = "Crawl a site and store its pages as clean markdown for a retrieval pipeline."
+
+[[project]]
+id = 979115477
+repo = "bytedance/deer-flow"
+category = "agents"
+tags = ["research", "sandbox", "subagents", "harness"]
+summary = "A long-horizon agent harness that researches, codes and creates using sandboxes, memories, tools, skills and subagents."
+use_case = "Hand it a multi-step research and build task and let subagents work through it."
+
+[[project]]
+id = 995029641
+repo = "ruvnet/ruflo"
+category = "agents"
+tags = ["multi-agent", "swarm", "orchestration", "workflow"]
+summary = "An agent harness for deploying multi-agent swarms and coordinating autonomous workflows."
+use_case = "Split a larger task across cooperating agents and track their progress."
+
+[[project]]
+id = 1129940957
+repo = "headroomlabs-ai/headroom"
+category = "coding"
+tags = ["compression", "context", "tokens", "rag"]
+summary = "Compresses tool outputs, logs, files and retrieved chunks before they reach the model, to reduce token use for coding agents."
+use_case = "Cut the size of long logs and JSON fed to an agent while keeping the details it needs."
+
+[[project]]
+id = 1086419061
+repo = "hindsightai/hindsight"
+category = "agents"
+tags = ["memory", "library", "learning"]
+summary = "A memory system for agents that learns from earlier interactions."
+use_case = "Give an agent lasting memory across sessions instead of starting from scratch each time."
+
+[[project]]
+id = 660551251
+repo = "FoundationAgents/MetaGPT"
+category = "agents"
+tags = ["multi-agent", "framework", "software-development", "python"]
+summary = "A multi-agent framework that organizes language-model agents like a software company to turn a natural-language request into software."
+use_case = "Give it a one-line product idea and see agents in different roles produce design documents and code."
+
+[[project]]
+id = 616372661
+repo = "binary-husky/gpt_academic"
+category = "chat"
+tags = ["academic", "pdf", "plugins", "local-models", "python"]
+summary = "An interface for GPT, GLM and other language models tuned for reading, polishing and writing papers, with plugins, PDF and LaTeX translation, and support for local models."
+use_case = "Summarize or translate a research paper from a PDF or LaTeX source in one interface."
+
+[[exclusion]]
+id = 1209966933
+repo = "morluto/rea"
+reason = "Purpose unclear from the repository description."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1136590548
+repo = "affaan-m/ECC"
+reason = "Skills and configuration pack for coding agents, not a standalone tool."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1333065091
+repo = "deepseek-ai/deepseek-harness"
+reason = "Purpose unclear from the repository description."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1024554267
+repo = "NousResearch/hermes-agent"
+reason = "Description too vague to review; revisit with the project docs."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1266797999
+repo = "DietrichGebert/ponytail"
+reason = "Prompt or skill pack for coding agents, not a standalone tool."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1075372545
+repo = "msitarzewski/agency-agents"
+reason = "Collection of agent prompts, not a runnable tool."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 132464395
+repo = "Snailclimb/JavaGuide"
+reason = "Interview and study guide (course rule)."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1179264259
+repo = "garrytan/gstack"
+reason = "Skill pack for coding agents, not a standalone tool."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 943398999
+repo = "x1xhlol/system-prompts-and-models-of-ai-tools"
+reason = "Collection of copied system prompts (link-list rule)."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1162099055
+repo = "Leonxlnx/taste-skill"
+reason = "Prompt or skill pack for coding agents, not a standalone tool."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1097346685
+repo = "pbakaus/impeccable"
+reason = "Prompt or skill pack for coding agents, not a standalone tool."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1158722119
+repo = "addyosmani/agent-skills"
+reason = "Skill pack for coding agents, not a standalone tool."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1211139949
+repo = "tt-a1i/archify"
+reason = "Skill pack for coding agents; revisit as a standalone tool."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 872119017
+repo = "D4Vinci/Scrapling"
+reason = "General web-scraping framework with little AI-specific scope."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 997737944
+repo = "ruvnet/RuView"
+reason = "WiFi sensing project outside the directory's categories."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1385896447
+repo = "Ebony-Vinyl/dsh-our-free-model"
+reason = "Promotional claims of unlimited free frontier models; not reviewed."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 896335270
+repo = "punkpeye/awesome-mcp-servers"
+reason = "Curated list (link-list rule)."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1130564872
+repo = "koala73/worldmonitor"
+reason = "News and geopolitics dashboard outside the directory's categories."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1157102282
+repo = "cheaper-inference/OmniRoute"
+reason = "Promotional free-token claims; not reviewed."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1052050442
+repo = "datawhalechina/hello-agents"
+reason = "Tutorial (course rule)."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1201476594
+repo = "career-ops-hq/career-ops"
+reason = "Job-search application outside the directory's categories."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1140843380
+repo = "mvanhorn/last30days-skill"
+reason = "Skill for coding agents, not a standalone tool."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 895508656
+repo = "microsoft/ai-agents-for-beginners"
+reason = "Course material (course rule)."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1185590488
+repo = "rohitg00/ai-engineering-from-scratch"
+reason = "Course material (course rule)."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1136666433
+repo = "blader/humanizer"
+reason = "Prompt or skill pack, not a standalone tool."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1078079172
+repo = "ComposioHQ/awesome-claude-skills"
+reason = "Curated list (link-list rule)."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 579082810
+repo = "dair-ai/Prompt-Engineering-Guide"
+reason = "Guide and papers collection (course rule)."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 468576060
+repo = "openai/openai-cookbook"
+reason = "Examples and guides (course rule)."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1131513930
+repo = "ZhuLinsen/daily_stock_analysis"
+reason = "Stock analysis application outside the directory's categories."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1185389803
+repo = "ai-job-search-dev/ai-job-search"
+reason = "Job-search application outside the directory's categories."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 323048702
+repo = "openbq-org/OpenBB"
+reason = "Financial data platform outside the directory's categories."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 107111421
+repo = "thedaviddias/Front-End-Checklist"
+reason = "Checklist (link-list rule)."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 976921297
+repo = "asgeirtj/system_prompts_leaks"
+reason = "Collection of leaked system prompts (link-list rule)."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1087192965
+repo = "shanraisshan/claude-code-best-practice"
+reason = "Guide and best-practice collection (course rule)."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1108837393
+repo = "code-yeongyu/oh-my-openagent"
+reason = "Description too vague to review; revisit with the project docs."
+date = "2026-12-22"
