@@ -80,3 +80,11 @@ test("finder: a plain-language task finds the right tool, explains why, and igno
   assert.ok(!r.some((x) => x.p.id === 3));
   assert.strictEqual(L.recommend(ps, "the and of", null, 5).length, 0);
 });
+
+test("sort by forks: most first, missing last, URL round-trips", () => {
+  const ps = [mk(1, 9, 0, { forks: 5 }), mk(2, 9, 0, { forks: 90 }), mk(3, 9, 0, { forks: null }), mk(4, 9, 0, { forks: 5 })];
+  const s = L.parseState("?sort=forks");
+  assert.strictEqual(s.sort, "forks");
+  assert.deepStrictEqual(L.sort(ps, s).map((p) => p.id), [2, 1, 4, 3]);
+  assert.strictEqual(L.serializeState(s), "?sort=forks");
+});

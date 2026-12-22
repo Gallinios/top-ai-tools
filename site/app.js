@@ -91,6 +91,7 @@
   const getView = () => { try { return localStorage.getItem("view") === "cards" ? "cards" : "table"; } catch (_) { return "table"; } };
   const setPref = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
   const projectHref = (p) => `#/project/${p.id}/${p.name}`;
+  const forksTag = (p) => (p.forks === null || p.forks === undefined ? "" : `<span class="forks" title="Forks"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M5 3.25a1.75 1.75 0 1 1-2.5 1.58v.92c0 .41.34.75.75.75h5.5a.75.75 0 0 0 .75-.75v-.92a1.75 1.75 0 1 1 1.5 0v.92A2.25 2.25 0 0 1 8.75 8.5H8.5v2.67a1.75 1.75 0 1 1-1.5 0V8.5h-.25A2.25 2.25 0 0 1 4.5 6.25v-.92A1.75 1.75 0 0 1 5 3.25z"/></svg>${fmt(p.forks)}<span class="sr-only"> forks</span></span>`);
   const starBar = (stars) => {
     if (stars === null || stars === undefined) return "";
     const max = Math.max(...DATA.projects.map((p) => p.stars || 0));
@@ -194,7 +195,7 @@
       <section class="hero hero-grid">
        <div class="hero-main">
         <h1 tabindex="-1">${esc(DATA.site.title)}</h1>
-        <p class="lede">${esc(DATA.site.subtitle)}</p>
+        <p class="lede">${esc(DATA.site.beta ? `${active.length} reviewed projects ranked by stars. Public beta — the list grows to 1,000 as we review more. Updated daily.` : DATA.site.subtitle)}</p>
         <form class="bigsearch" role="search" data-form="home-search">
           <label for="home-q">Find a tool for a task</label>
           <div class="bigsearch-row">
@@ -275,7 +276,7 @@
         <div class="pn">${logo(p)}<div><a class="pname" href="${projectHref(p)}">${esc(p.name)}</a>${p.archived ? `<span class="flag">Archived</span>` : ""}
           <div class="pos">#${positions.get(p.id) ?? "–"} · ${esc(cat ? cat.name : "")}${p.language ? " · " + esc(p.language) : ""}${showNew && p.created_at ? " · Created " + esc(dateFmt(p.created_at)) : ""}</div></div></div>
         <p class="psum">${esc(p.summary)}</p>
-        <div class="cfoot"><span class="cstars">${p.stars === null ? "Unavailable" : "★ " + fmt(p.stars)}</span>${spark(p.history)}${g}</div>
+        <div class="cfoot"><span class="cstars">${p.stars === null ? "Unavailable" : "★ " + fmt(p.stars)}</span>${forksTag(p)}${spark(p.history)}${g}</div>
         <div class="cfoot"><label class="cmp"><input type="checkbox" data-compare="${p.id}"${picked.includes(p.id) ? " checked" : ""}><span>Compare<span class="sr-only"> ${esc(p.name)}</span></span></label>
           ${favBtn(p)}<a class="gh" data-gh href="${esc(p.url)}" rel="noopener" target="_blank" aria-label="Open ${esc(p.name)} on GitHub (opens in a new tab)">GitHub</a></div>
       </li>`;
@@ -302,7 +303,7 @@
           <p class="psum">${esc(p.summary)}</p>
           ${compact ? "" : `<p class="pmeta">${esc(cat ? cat.name : "")}${p.language ? `<span class="sep" aria-hidden="true"></span>${esc(p.language)}` : ""}</p>`}</div></div>
         </td>
-        <td class="c-stars">${stars}${starBar(p.stars)}</td>
+        <td class="c-stars">${stars}${starBar(p.stars)}${forksTag(p)}</td>
         ${compact ? "" : `<td class="c-growth${growthCol ? " sorted" : ""}" data-lbl="${glabel}">${growth}${growthCol ? spark(p.history) : ""}</td>`}
         ${compact ? "" : `<td class="c-cmp"><label class="cmp"><input type="checkbox" data-compare="${p.id}"${picked.includes(p.id) ? " checked" : ""}><span>Compare<span class="sr-only"> ${esc(p.name)}</span></span></label></td>`}
         <td class="c-gh">${favBtn(p)}<a class="gh" data-gh href="${esc(p.url)}" rel="noopener" target="_blank" aria-label="Open ${esc(p.name)} on GitHub (opens in a new tab)">GitHub</a></td>
@@ -335,7 +336,7 @@
     const catOpts = DATA.categories.map((c) => `<option value="${c.slug}"${state.cat === c.slug ? " selected" : ""}>${esc(c.name)}</option>`).join("");
     const langOpts = langs.map((l) => `<option value="${esc(l.lang)}"${state.lang === l.lang ? " selected" : ""}>${esc(l.lang)} (${l.n})</option>`).join("");
     const filtered = state.q || state.lang || state.lic || state.min || (!catSlug && state.cat) || state.status !== "active";
-    const sortLabel = state.sort === "growth" ? "stars gained in the last 7 days" : state.sort === "growth1" ? "stars gained in the last 24 hours" : state.sort === "new" ? "creation date" : "total stars";
+    const sortLabel = state.sort === "growth" ? "stars gained in the last 7 days" : state.sort === "growth1" ? "stars gained in the last 24 hours" : state.sort === "new" ? "creation date" : state.sort === "forks" ? "total forks" : "total stars";
     const lics = L.licenses(scope);
     const licOpts = lics.map((l) => `<option value="${esc(l.lic)}"${state.lic === l.lic ? " selected" : ""}>${esc(l.lic)} (${l.n})</option>`).join("");
     const minOpts = [1000, 5000, 10000, 50000, 100000].map((n) => `<option value="${n}"${state.min === n ? " selected" : ""}>${nf.format(n)}+ stars</option>`).join("");
@@ -383,6 +384,7 @@
             <a href="${href({ sort: "growth", dir: "desc" })}"${state.sort === "growth" ? ' aria-current="true"' : ""}>This week</a>
             <a href="${href({ sort: "growth1", dir: "desc" })}"${state.sort === "growth1" ? ' aria-current="true"' : ""}>Today</a>
             <a href="${href({ sort: "new", dir: "desc" })}"${state.sort === "new" ? ' aria-current="true"' : ""}>Newest</a>
+            <a href="${href({ sort: "forks", dir: "desc" })}"${state.sort === "forks" ? ' aria-current="true"' : ""}>Most forks</a>
           </div>
           <a class="dir" href="${href({ dir: state.dir === "asc" ? "desc" : "asc" })}" aria-label="Reverse order (currently ${dirLabel})">${state.dir === "asc" ? "Ascending" : "Descending"}<span aria-hidden="true">${state.dir === "asc" ? "↑" : "↓"}</span></a>
         </fieldset>
@@ -519,6 +521,7 @@
             <h2 id="h-metrics">On GitHub</h2>
             <dl class="kv">
               ${row("Stars", p.stars === null ? na : `<span class="num big">${fmt(p.stars)}</span>${starBar(p.stars)}`)}
+              ${row("Forks", p.forks === null || p.forks === undefined ? na : `<span class="num">${fmt(p.forks)}</span>`)}
               ${row("Stars gained, last 7 days", growth)}
               ${row("Rank by stars", p.rank ? `<span class="num">${p.rank}</span> of ${DATA.projects.filter((x) => x.rank).length}` : `<span class="na">Not ranked${p.archived ? " (archived)" : ""}</span>`)}
               ${row("Primary language", p.language ? esc(p.language) : na)}
@@ -642,6 +645,7 @@
             ${row("What it is", items.map((p) => esc(p.summary)))}
             ${row("Category", items.map((p) => esc((catBySlug.get(p.category) || {}).name || "")))}
             ${row("Stars", items.map((p) => (p.stars === null ? na : `<span class="num">${fmt(p.stars)}</span>`)), best(stars))}
+            ${row("Forks", items.map((p) => (p.forks === null || p.forks === undefined ? na : `<span class="num">${fmt(p.forks)}</span>`)), best(items.map((p) => p.forks)))}
             ${row("Gained, last 7 days", items.map((p, i) => (growth[i] === null ? `<span class="na">Insufficient history</span>` : `<span class="num">${signed(growth[i])}</span>`)), best(growth))}
             ${row("Rank by stars", items.map((p) => (p.rank ? `<span class="num">${p.rank}</span>` : `<span class="na">Not ranked</span>`)), best(items.map((p) => p.rank || null), false))}
             ${row("Language", items.map((p) => (p.language ? esc(p.language) : na)))}

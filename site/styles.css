@@ -492,3 +492,7 @@ input::placeholder { color: var(--ink-2); opacity: 1; }
 .site-head { backdrop-filter: saturate(1.4) blur(8px); }
 .card:hover, .rec:hover { box-shadow: var(--shadow); }
 [tabindex="-1"], [tabindex="-1"]:focus, [tabindex="-1"]:focus-visible { outline: none; }
+
+/* forks */
+.forks{display:inline-flex;align-items:center;gap:.25rem;margin-left:.6rem;font-size:.8rem;color:var(--ink-2)}
+.c-stars .forks{display:flex;margin:.15rem 0 0}
