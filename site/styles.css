@@ -210,7 +210,7 @@ main:focus { outline: none; }
   .c-stars::after { content: "stars"; color: var(--ink-2); font-size: var(--step--1); order: 1; }
   .c-stars .bar { order: 2; margin: 0; width: 4rem; }
   .c-growth { grid-area: growth; font-size: var(--step--1); }
-  .c-growth::before { content: "7 days: "; color: var(--ink-2); }
+  .c-growth::before { content: attr(data-lbl) ": "; color: var(--ink-2); }
   .c-gh { grid-area: gh; margin-top: 0.4rem; text-align: right; }
   .controls { padding: 0.75rem; }
   .ctl, .ctl.grow { flex: 1 1 100%; }
@@ -388,3 +388,13 @@ input::placeholder { color: var(--ink-2); opacity: 1; }
   .bigsearch button { padding: 0.6rem; }
   .cmp-table { min-width: 34rem; }
 }
+
+/* Home: hero uses the right-hand side */
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 3rem; align-items: start; }
+.hero-side { background: var(--surface); border: 1px solid var(--rule); padding: 1.1rem 1.2rem; margin-top: 1rem; }
+.hero-side h2 { font-size: var(--step-0); margin: 0 0 0.6rem; }
+.hero-side h2:not(:first-child) { margin-top: 1.2rem; }
+.hero-side .examples { flex-direction: column; gap: 0.4rem; }
+.hero-side .examples a { display: block; border-radius: 6px; padding: 0.35rem 0.6rem; font-size: 0.92rem; }
+.hero-side .mini { margin: 0; }
+@media (max-width: 62rem) { .hero-grid { grid-template-columns: 1fr; gap: 1rem; } }

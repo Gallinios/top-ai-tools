@@ -6,7 +6,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  const SORTS = ["stars", "growth", "new"];
+  const SORTS = ["stars", "growth", "growth1", "new"];
   const STATUSES = ["active", "archived", "all"];
   const DEFAULTS = { q: "", cat: "", lang: "", lic: "", min: 0, status: "active", sort: "stars", dir: "desc", page: 1 };
 
@@ -65,7 +65,7 @@
   /* Sort the whole filtered set before paginating.
      Missing values (unavailable stars, insufficient history) always go last, whatever the direction.
      Ascending GitHub ID is the tie-breaker in both directions, so order is stable. */
-  const keyOf = (s) => (s.sort === "growth" ? "growth7" : s.sort === "new" ? "created_at" : "stars");
+  const keyOf = (s) => (s.sort === "growth" ? "growth7" : s.sort === "growth1" ? "growth1" : s.sort === "new" ? "created_at" : "stars");
   function sort(list, s) {
     const key = keyOf(s);
     const sign = s.dir === "asc" ? 1 : -1;

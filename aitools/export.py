@@ -36,6 +36,13 @@ def build(conn, cfg: dict) -> dict:
     for gid, day, st in conn.execute(
             "SELECT github_id, day, stars FROM snapshots WHERE day >= date((SELECT MAX(day) FROM snapshots), '-60 day') ORDER BY day"):
         hist.setdefault(gid, []).append([day, st])
+    def daily(gid):
+        if not growth_day:
+            return None
+        d = dict(hist.get(gid, []))
+        prev = (date.fromisoformat(growth_day) - timedelta(days=1)).isoformat()
+        return d[growth_day] - d[prev] if growth_day in d and prev in d else None
+
     projects = []
     for r in rows:
         stars = r["stargazers_count"]
@@ -55,6 +62,7 @@ def build(conn, cfg: dict) -> dict:
             "stars": stars,
             "forks": r["forks_count"],
             "growth7": weekly_growth(conn, r["github_id"], growth_day) if growth_day else None,
+            "growth1": daily(r["github_id"]),
             "archived": bool(r["archived"]),
             "fork": bool(r["is_fork"]),
             "unavailable": r["status"] == "unavailable",
@@ -95,6 +103,7 @@ def build(conn, cfg: dict) -> dict:
             "cutoff_stars": rk["cutoff_stars"] if rk else None,
             "history_started": first_day,
             "history_days": days,
+            "daily_available_from": (date.fromisoformat(first_day) + timedelta(days=1)).isoformat() if first_day else None,
             "growth_available_from": (date.fromisoformat(first_day) + timedelta(days=7)).isoformat() if first_day else None,
             "last_cycle": get_state(conn, "last_cycle"),
         },

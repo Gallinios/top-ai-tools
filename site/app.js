@@ -183,7 +183,8 @@
     return {
       title: "home",
       html: `
-      <section class="hero">
+      <section class="hero hero-grid">
+       <div class="hero-main">
         <h1 tabindex="-1">${esc(DATA.site.title)}</h1>
         <p class="lede">${esc(DATA.site.subtitle)}</p>
         <form class="bigsearch" role="search" data-form="home-search">
@@ -198,6 +199,14 @@
           <div><dt>Projects indexed</dt><dd class="num">${nf.format(active.length)}</dd></div>
           <div><dt>Last successful refresh</dt><dd>${esc(dateFmt(DATA.refresh.last_successful_refresh, true))}</dd></div>
         </dl>
+       </div>
+       <aside class="hero-side" aria-label="Ideas to start with">
+         <h2>Not sure where to start?</h2>
+         <ul class="examples">${["Transcribe a meeting recording privately", "Run a language model offline on my laptop", "Answer questions about my PDF documents", "Review my code and suggest fixes"].map((x) => `<li><a href="#/finder?q=${encodeURIComponent(x)}">${esc(x)}</a></li>`).join("")}</ul>
+         <h2>${hasGrowth ? "Trending this week" : "Newest projects"}</h2>
+         <ol class="mini">${(hasGrowth ? growers.slice(0, 4) : L.query(DATA.projects, { ...L.DEFAULTS, sort: "new" }, 4).items).map((p) => `<li><a href="${projectHref(p)}">${esc(p.name)}</a>${hasGrowth ? `<span class="num up">${signed(p.growth7)}</span>` : `<span class="num">★ ${fmt(p.stars)}</span>`}</li>`).join("")}</ol>
+         <p class="more"><a href="#/tools?sort=${hasGrowth ? "growth" : "new"}">${hasGrowth ? "See all trending tools" : "See all new tools"}</a></p>
+       </aside>
       </section>
       <section aria-labelledby="h-cats" class="block">
         <h2 id="h-cats">Browse by task</h2>
@@ -236,10 +245,11 @@
   }
 
   /* ---------- list (All tools and Category) ---------- */
-  function cards(items, positions, showNew) {
+  function cards(items, positions, showNew, metric) {
     return `<ul class="cards">${items.map((p) => {
       const cat = catBySlug.get(p.category);
-      const g = p.growth7 === null || p.growth7 === undefined ? `<span class="na">Insufficient history</span>` : `<span class="num ${p.growth7 > 0 ? "up" : p.growth7 < 0 ? "down" : ""}">${signed(p.growth7)} this week</span>`;
+      const gv = metric === "growth1" ? p.growth1 : p.growth7;
+      const g = gv === null || gv === undefined ? `<span class="na">Insufficient history</span>` : `<span class="num ${gv > 0 ? "up" : gv < 0 ? "down" : ""}">${signed(gv)} ${metric === "growth1" ? "today" : "this week"}</span>`;
       return `<li class="card">
         <div class="pn">${logo(p)}<div><a class="pname" href="${projectHref(p)}">${esc(p.name)}</a>${p.archived ? `<span class="flag">Archived</span>` : ""}
           <div class="pos">#${positions.get(p.id) ?? "–"} · ${esc(cat ? cat.name : "")}${p.language ? " · " + esc(p.language) : ""}${showNew && p.created_at ? " · Created " + esc(dateFmt(p.created_at)) : ""}</div></div></div>
@@ -252,13 +262,15 @@
   }
 
   function table(items, state, positions, compact) {
-    const growthCol = state.sort === "growth";
+    const growthCol = state.sort === "growth" || state.sort === "growth1";
+    const gkey = state.sort === "growth1" ? "growth1" : "growth7", glabel = state.sort === "growth1" ? "24 hours" : "7 days";
     const rows = items.map((p) => {
       const pos = positions.get(p.id);
       const cat = catBySlug.get(p.category);
-      const growth = p.growth7 === null || p.growth7 === undefined
+      const gv = p[gkey];
+      const growth = gv === null || gv === undefined
         ? `<span class="na">Insufficient history</span>`
-        : `<span class="num ${p.growth7 > 0 ? "up" : p.growth7 < 0 ? "down" : ""}">${signed(p.growth7)}</span>`;
+        : `<span class="num ${gv > 0 ? "up" : gv < 0 ? "down" : ""}">${signed(gv)}</span>`;
       const stars = p.stars === null || p.stars === undefined ? `<span class="na">Unavailable</span>` : `<span class="num">${fmt(p.stars)}</span>`;
       return `<tr>
         <td class="c-pos num">${pos ?? ""}</td>
@@ -270,7 +282,7 @@
           ${compact ? "" : `<p class="pmeta">${esc(cat ? cat.name : "")}${p.language ? `<span class="sep" aria-hidden="true"></span>${esc(p.language)}` : ""}</p>`}</div></div>
         </td>
         <td class="c-stars">${stars}${starBar(p.stars)}</td>
-        ${compact ? "" : `<td class="c-growth${growthCol ? " sorted" : ""}">${growth}</td>`}
+        ${compact ? "" : `<td class="c-growth${growthCol ? " sorted" : ""}" data-lbl="${glabel}">${growth}</td>`}
         ${compact ? "" : `<td class="c-cmp"><label class="cmp"><input type="checkbox" data-compare="${p.id}"${picked.includes(p.id) ? " checked" : ""}><span>Compare<span class="sr-only"> ${esc(p.name)}</span></span></label></td>`}
         <td class="c-gh">${favBtn(p)}<a class="gh" data-gh href="${esc(p.url)}" rel="noopener" target="_blank" aria-label="Open ${esc(p.name)} on GitHub (opens in a new tab)">GitHub</a></td>
       </tr>`;
@@ -281,7 +293,7 @@
         <th scope="col" class="c-pos"><span class="sr-only">Position</span>#</th>
         <th scope="col" class="c-name">Project</th>
         <th scope="col" class="c-stars"${state.sort === "stars" && !compact ? ' aria-sort="' + (state.dir === "asc" ? "ascending" : "descending") + '"' : ""}>Stars</th>
-        ${compact ? "" : `<th scope="col" class="c-growth"${growthCol ? ' aria-sort="' + (state.dir === "asc" ? "ascending" : "descending") + '"' : ""}>7 days</th>`}
+        ${compact ? "" : `<th scope="col" class="c-growth"${growthCol ? ' aria-sort="' + (state.dir === "asc" ? "ascending" : "descending") + '"' : ""}>${glabel}</th>`}
         ${compact ? "" : `<th scope="col" class="c-cmp"><span class="sr-only">Add to comparison</span></th>`}
         <th scope="col" class="c-gh"><span class="sr-only">GitHub link</span></th>
       </tr></thead>
@@ -302,19 +314,20 @@
     const catOpts = DATA.categories.map((c) => `<option value="${c.slug}"${state.cat === c.slug ? " selected" : ""}>${esc(c.name)}</option>`).join("");
     const langOpts = langs.map((l) => `<option value="${esc(l.lang)}"${state.lang === l.lang ? " selected" : ""}>${esc(l.lang)} (${l.n})</option>`).join("");
     const filtered = state.q || state.lang || state.lic || state.min || (!catSlug && state.cat) || state.status !== "active";
-    const sortLabel = state.sort === "growth" ? "stars gained in the last 7 days" : state.sort === "new" ? "creation date" : "total stars";
+    const sortLabel = state.sort === "growth" ? "stars gained in the last 7 days" : state.sort === "growth1" ? "stars gained in the last 24 hours" : state.sort === "new" ? "creation date" : "total stars";
     const lics = L.licenses(scope);
     const licOpts = lics.map((l) => `<option value="${esc(l.lic)}"${state.lic === l.lic ? " selected" : ""}>${esc(l.lic)} (${l.n})</option>`).join("");
     const minOpts = [1000, 5000, 10000, 50000, 100000].map((n) => `<option value="${n}"${state.min === n ? " selected" : ""}>${nf.format(n)}+ stars</option>`).join("");
-    const dirLabel = state.sort === "new" ? (state.dir === "asc" ? "oldest first" : "newest first") : state.dir === "asc" ? (state.sort === "growth" ? "smallest gain first" : "fewest first") : (state.sort === "growth" ? "largest gain first" : "most first");
-    const noGrowthYet = state.sort === "growth" && !res.sorted.some((p) => p.growth7 !== null && p.growth7 !== undefined);
+    const dirLabel = state.sort === "new" ? (state.dir === "asc" ? "oldest first" : "newest first") : state.dir === "asc" ? (state.sort.startsWith("growth") ? "smallest gain first" : "fewest first") : (state.sort.startsWith("growth") ? "largest gain first" : "most first");
+    const gk = state.sort === "growth1" ? "growth1" : "growth7";
+    const noGrowthYet = state.sort.startsWith("growth") && !res.sorted.some((p) => p[gk] !== null && p[gk] !== undefined);
 
     const head = catSlug
       ? `<p class="crumbs"><a href="#/tools">All tools</a></p>
          <h1 tabindex="-1" class="h1-ico">${icon(cat.slug, 30)}${esc(cat.name)}</h1>
          <p class="lede">For when you need to: ${esc(cat.task.toLowerCase())}.</p>
          <details class="guide-box" open><summary>How to choose</summary><p>${esc(cat.guide)}</p></details>`
-      : state.sort === "growth" ? `<h1 tabindex="-1">Trending AI tools</h1><p class="lede">Tools gaining the most stars over the last 7 days.</p>`
+      : state.sort === "growth" || state.sort === "growth1" ? `<h1 tabindex="-1">Trending AI tools</h1><p class="lede">Tools gaining the most stars. Switch between the last 24 hours and the last 7 days.</p>`
       : state.sort === "new" ? `<h1 tabindex="-1">New AI tools</h1><p class="lede">Projects most recently created on GitHub.</p>`
       : `<h1 tabindex="-1">All tools</h1><p class="lede">Every published project, listed once. ${state.status === "active" ? "Archived projects are hidden from rankings; switch the status filter to see them." : ""}</p>`;
 
@@ -346,7 +359,8 @@
         <fieldset class="ctl sortset"><legend>Rank by</legend>
           <div class="seg">
             <a href="${href({ sort: "stars", dir: "desc" })}"${state.sort === "stars" ? ' aria-current="true"' : ""}>Most stars</a>
-            <a href="${href({ sort: "growth", dir: "desc" })}"${state.sort === "growth" ? ' aria-current="true"' : ""}>Stars gained this week</a>
+            <a href="${href({ sort: "growth", dir: "desc" })}"${state.sort === "growth" ? ' aria-current="true"' : ""}>This week</a>
+            <a href="${href({ sort: "growth1", dir: "desc" })}"${state.sort === "growth1" ? ' aria-current="true"' : ""}>Today</a>
             <a href="${href({ sort: "new", dir: "desc" })}"${state.sort === "new" ? ' aria-current="true"' : ""}>Newest</a>
           </div>
           <a class="dir" href="${href({ dir: state.dir === "asc" ? "desc" : "asc" })}" aria-label="Reverse order (currently ${dirLabel})">${state.dir === "asc" ? "Ascending" : "Descending"}<span aria-hidden="true">${state.dir === "asc" ? "↑" : "↓"}</span></a>
@@ -355,9 +369,9 @@
       </form>
       <p class="summary" role="status" aria-live="polite">${res.total ? `Showing ${res.offset + 1}–${res.offset + res.items.length} of ${nf.format(res.total)} projects, ranked by ${sortLabel}, ${dirLabel}.` : ""}
         ${filtered && res.total ? `<a href="${base}">Reset filters</a>` : ""}</p>
-      ${noGrowthYet ? `<p class="notice info">No project has seven days of history yet, so all are listed as “Insufficient history” in ID order. Weekly figures start on ${esc(dateFmt(DATA.refresh.growth_available_from))}.</p>` : ""}
+      ${noGrowthYet ? `<p class="notice info">Not enough history yet, so projects are listed in ID order. ${state.sort === "growth1" ? `Daily figures start on ${esc(dateFmt(DATA.refresh.daily_available_from))}` : `Weekly figures start on ${esc(dateFmt(DATA.refresh.growth_available_from))}`}.</p>` : ""}
       ${res.total ? `<div class="viewsw" role="group" aria-label="Layout"><button type="button" data-action="view-table" aria-pressed="${getView() === "table"}">Table</button><button type="button" data-action="view-cards" aria-pressed="${getView() === "cards"}">Cards</button></div>` : ""}
-      ${res.total ? (getView() === "cards" ? cards(res.items, res.positions, state.sort === "new") : table(res.items, state, res.positions, false)) : empty}
+      ${res.total ? (getView() === "cards" ? cards(res.items, res.positions, state.sort === "new", state.sort) : table(res.items, state, res.positions, false)) : empty}
       ${pager}`,
       after() {
         const f = $app.querySelector("[data-form=controls]");
