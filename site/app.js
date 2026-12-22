@@ -128,6 +128,7 @@
       else if (parts[0] === "guides" && parts[1]) view = guide(GUIDES.find((g) => g.slug === parts[1]));
       else if (parts[0] === "guides") view = guideIndex();
       else if (parts[0] === "about") view = about();
+      else if (parts[0] === "finder") view = finder(qs);
       else if (parts[0] === "favorites") view = favorites();
       else if (parts[0] === "compare") view = compare(parts[1]);
       else view = notFound();
@@ -188,9 +189,10 @@
         <form class="bigsearch" role="search" data-form="home-search">
           <label for="home-q">Find a tool for a task</label>
           <div class="bigsearch-row">
-            <input id="home-q" name="q" type="search" autocomplete="off" placeholder="Try “transcribe”, “vector database” or “run llama locally”">
-            <button type="submit">Search</button>
+            <input id="home-q" name="q" type="search" autocomplete="off" placeholder="Describe your task, e.g. “transcribe a meeting”">
+            <button type="submit">Find tools</button>
           </div>
+          <p class="fine">Or <a href="#/tools">browse and filter all tools</a>.</p>
         </form>
         <dl class="facts">
           <div><dt>Projects indexed</dt><dd class="num">${nf.format(active.length)}</dd></div>
@@ -227,7 +229,7 @@
         $app.querySelector("[data-form=home-search]").addEventListener("submit", (e) => {
           e.preventDefault();
           const q = e.target.q.value.trim();
-          go("#/tools" + L.serializeState({ ...L.DEFAULTS, q }));
+          go("#/finder" + (q ? "?q=" + encodeURIComponent(q) : ""));
         });
       },
     };
@@ -372,6 +374,44 @@
           const i = $app.querySelector("#f-q");
           if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
         }
+      },
+    };
+  }
+
+  /* ---------- AI Tool Finder ---------- */
+  function finder(qs) {
+    const q = (new URLSearchParams(qs).get("q") || "").slice(0, 300);
+    const catName = (slug) => (catBySlug.get(slug) || {}).name || slug;
+    const res = q ? L.recommend(DATA.projects, q, catName, 5) : [];
+    const examples = ["Transcribe a meeting recording privately", "Run a language model offline on my laptop", "Answer questions about my PDF documents", "Review my code and suggest fixes", "Generate images from a text description", "Automate a workflow with an AI agent"];
+    const results = res.map((r, i) => {
+      const p = r.p, cat = catBySlug.get(p.category);
+      return `<li class="rec">
+        <div class="pn">${logo(p)}<div><a class="pname" href="${projectHref(p)}">${i + 1}. ${esc(p.name)}</a>
+          <div class="pos">${esc(cat ? cat.name : "")}${p.language ? " · " + esc(p.language) : ""} · ★ ${fmt(p.stars)}${p.license && p.license !== "NOASSERTION" ? " · " + esc(p.license) : ""}</div></div></div>
+        <p class="psum">${esc(p.summary)}</p>
+        <p class="why">Why it fits: ${esc(p.use_case)}</p>
+        <p class="fine">Matched on: ${r.why.map((w) => `<span class="chip">${esc(w)}</span>`).join(" ")}</p>
+        <div class="cfoot"><label class="cmp"><input type="checkbox" data-compare="${p.id}"${picked.includes(p.id) ? " checked" : ""}><span>Compare<span class="sr-only"> ${esc(p.name)}</span></span></label>${favBtn(p)}<a class="gh" data-gh href="${esc(p.url)}" rel="noopener" target="_blank">GitHub</a></div>
+      </li>`;
+    }).join("");
+    return {
+      title: "AI Tool Finder",
+      html: `<h1 tabindex="-1">AI Tool Finder</h1>
+        <p class="lede">Describe what you want to do in your own words. The finder matches your words against every reviewed project and shows why each one fits.</p>
+        <form class="finder-form" data-form="finder">
+          <label for="finder-q">What do you want to do?</label>
+          <textarea id="finder-q" name="q" rows="3" maxlength="300" placeholder="For example: transcribe a meeting recording without sending it to the cloud">${esc(q)}</textarea>
+          <button type="submit" class="btn primary">Find tools</button>
+        </form>
+        ${q ? (res.length ? `<h2>${res.length} suggestion${res.length > 1 ? "s" : ""}</h2><ol class="recs">${results}</ol>
+              <p class="fine">Suggestions come from keyword matching on summaries, use cases and tags, then a small boost for popularity. They are a starting point: compare two or three before you choose.</p>`
+            : `<div class="empty" role="status"><p><strong>Nothing matched “${esc(q)}”.</strong> Try describing the task with other words, such as “speech to text” or “run a model locally”.</p><p><a class="btn" href="#/tools">Browse all tools</a></p></div>`)
+          : `<h2>Try one of these</h2><ul class="examples">${examples.map((e) => `<li><a href="#/finder?q=${encodeURIComponent(e)}">${esc(e)}</a></li>`).join("")}</ul>`}`,
+      after() {
+        const f = $app.querySelector("[data-form=finder]");
+        f.addEventListener("submit", (e) => { e.preventDefault(); const v = f.q.value.trim(); go("#/finder" + (v ? "?q=" + encodeURIComponent(v) : "")); });
+        f.q.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); f.requestSubmit(); } });
       },
     };
   }

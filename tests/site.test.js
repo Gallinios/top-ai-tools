@@ -67,3 +67,16 @@ test("stale after the configured hours", () => {
   assert.ok(L.isStale("2026-12-21T11:00:00Z", 30, now));
   assert.ok(L.isStale(null, 30, now));
 });
+
+test("finder: a plain-language task finds the right tool, explains why, and ignores archived", () => {
+  const ps = [
+    mk(1, 900, null, { name: "o/whisper-like", summary: "Transcribes speech from audio recordings.", use_case: "Turn a recording into text.", tags: ["speech", "audio"] }),
+    mk(2, 5000, null, { name: "o/imagegen", summary: "Generates pictures from prompts.", use_case: "Make images.", tags: ["image"] }),
+    mk(3, 100000, null, { name: "o/old-speech", summary: "Speech to text.", use_case: "", tags: ["speech"], archived: true }),
+  ];
+  const r = L.recommend(ps, "I want to transcribe a meeting recording", null, 5);
+  assert.strictEqual(r[0].p.id, 1);
+  assert.ok(r[0].why.includes("transcribe"));
+  assert.ok(!r.some((x) => x.p.id === 3));
+  assert.strictEqual(L.recommend(ps, "the and of", null, 5).length, 0);
+});

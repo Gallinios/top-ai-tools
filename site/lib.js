@@ -114,10 +114,61 @@
     return Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([l, n]) => ({ lic: l, n }));
   }
 
+  /* AI Tool Finder: plain-language task -> ranked suggestions. No server, no model: weighted keyword
+     matching with a small synonym table, so every result can say which words matched. */
+  const STOP = new Set("description describe based a an the and or but to of for in on at by with from into my me i we you it is are be can could would should want need like how do does what which that this some any use using make get have has your our their about up out as so if when then than also very just".split(" "));
+  const SYN = {
+    transcribe: ["speech", "audio", "voice", "whisper", "recording"], transcription: ["speech", "audio", "voice"], speech: ["audio", "voice", "transcribe"],
+    voice: ["speech", "audio"], podcast: ["audio", "speech"], meeting: ["speech", "audio"], subtitle: ["speech", "audio", "video"],
+    picture: ["image"], photo: ["image"], draw: ["image", "diffusion"], art: ["image", "diffusion"], generate: ["generation"],
+    chatbot: ["chat", "assistant"], assistant: ["chat", "agent"], talk: ["chat"],
+    offline: ["local"], private: ["local"], privacy: ["local"], laptop: ["local"], computer: ["local"], run: ["local", "inference"],
+    llama: ["local", "model"], gpu: ["inference", "local"],
+    code: ["coding", "developer"], program: ["coding"], programming: ["coding"], developer: ["coding"], bug: ["coding", "review"], review: ["coding"],
+    automate: ["agent", "workflow", "automation"], automation: ["agent", "workflow"], workflow: ["agent", "automation"], bot: ["agent"],
+    document: ["retrieval", "search", "rag"], pdf: ["retrieval", "rag", "document"], knowledge: ["retrieval", "rag", "search"], question: ["retrieval", "search"],
+    database: ["vector", "retrieval"], vector: ["retrieval", "embedding"], embedding: ["vector", "retrieval"],
+    train: ["finetune", "training", "model"], finetune: ["training", "model"], evaluate: ["evaluation", "benchmark"], benchmark: ["evaluation"],
+    video: ["image", "generation"], translate: ["speech", "model"],
+  };
+  const stem = (w) => w.replace(/(ing|ed|es|s)$/, (m, x, i) => (i >= 3 ? "" : m));
+  function terms(text) {
+    const out = [];
+    for (const raw of norm(text).split(/[^a-z0-9+#]+/)) {
+      if (!raw || raw.length < 2 || STOP.has(raw)) continue;
+      out.push({ w: stem(raw), shown: raw, weight: 1 });
+      for (const syn of SYN[raw] || SYN[stem(raw)] || []) out.push({ w: stem(syn), shown: raw, weight: 0.5 });
+    }
+    return out;
+  }
+  function recommend(projects, text, catByName, n) {
+    const ts = terms(text);
+    if (!ts.length) return [];
+    const maxStars = Math.max(1, ...projects.map((p) => p.stars || 0));
+    const out = [];
+    for (const p of projects) {
+      if (p.archived || p.unavailable) continue;
+      const fields = [
+        [3, norm([p.name.replace(/[-_/.]/g, " ")].join(" "))], [3, norm((p.tags || []).join(" "))],
+        [2, norm(p.summary)], [2, norm(p.use_case)], [1.5, norm((catByName && catByName(p.category)) || p.category)], [0.5, norm(p.setup)],
+      ];
+      let score = 0; const hit = new Set();
+      for (const t of ts) {
+        let best = 0;
+        for (const [wt, hay] of fields) if (hay.includes(t.w)) best = Math.max(best, wt);
+        if (best) { score += best * t.weight; hit.add(t.shown); }
+      }
+      if (!score) continue;
+      score *= 1 + 0.25 * (Math.log10(Math.max(p.stars || 1, 1)) / Math.log10(maxStars));
+      out.push({ p, score, why: [...hit] });
+    }
+    return out.sort((a, b) => b.score - a.score || a.p.id - b.p.id).slice(0, n || 5);
+  }
+
   function isStale(lastRefreshIso, hours, now) {
     if (!lastRefreshIso) return true;
     return (now || Date.now()) - Date.parse(lastRefreshIso) > hours * 3600 * 1000;
   }
 
-  return { DEFAULTS, parseState, serializeState, matches, filter, sort, paginate, positions, query, languages, licenses, isStale };
+  return { DEFAULTS, parseState, serializeState, matches, filter, sort, paginate, positions, query, languages, licenses, recommend, isStale };
 });
