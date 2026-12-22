@@ -86,4 +86,15 @@ queries = [
   "topic:speech-to-text", "topic:text-to-speech", "topic:speech-recognition",
   "topic:fine-tuning", "topic:llm-evaluation", "topic:llmops",
   "local llm in:name,description", "ai agent in:name,description",
+  # Added 2026-12-22: wider net, still filtered by min_stars and manual review.
+  "topic:llm", "topic:large-language-models", "topic:generative-ai",
+  "topic:ollama", "topic:gguf", "topic:vllm", "topic:on-device-ai",
+  "topic:multi-agent", "topic:autonomous-agents", "topic:langchain", "topic:workflow-automation",
+  "topic:claude-code", "topic:ai-assistant", "topic:code-review", "topic:copilot",
+  "topic:embeddings", "topic:knowledge-graph", "topic:ocr", "topic:web-scraping",
+  "topic:open-webui", "topic:voice-assistant", "topic:ai-writing",
+  "topic:diffusion-models", "topic:text-to-image", "topic:comfyui", "topic:image-editing",
+  "topic:whisper", "topic:voice-cloning", "topic:text-to-video",
+  "topic:lora", "topic:rlhf", "topic:prompt-engineering", "topic:llm-observability",
+  "llm in:name,description", "mcp server in:name,description",
 ]
