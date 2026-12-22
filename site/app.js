@@ -7,6 +7,8 @@
   const nf = new Intl.NumberFormat("en");
   let DATA = null, REAL = null, DEMO = null, demoMode = false;
   let byId = new Map(), catBySlug = new Map();
+  let picked = [];            // project ids chosen for comparison (max 3)
+  const MAX_COMPARE = 3;
 
   /* ---------- helpers ---------- */
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -72,6 +74,7 @@
       else if (parts[0] === "guides" && parts[1]) view = guide(GUIDES.find((g) => g.slug === parts[1]));
       else if (parts[0] === "guides") view = guideIndex();
       else if (parts[0] === "about") view = about();
+      else if (parts[0] === "compare") view = compare(parts[1]);
       else view = notFound();
     } catch (err) {
       console.error(err);
@@ -81,6 +84,7 @@
     $app.innerHTML = banner() + view.html;
     if (view.after) view.after();
     setNav(parts[0] || "");
+    updateCompareBar();
     const keepFocus = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.keep;
     if (!keepFocus && !view.keepScroll) {
       window.scrollTo(0, 0);
@@ -189,6 +193,7 @@
         </td>
         <td class="c-stars">${stars}${starBar(p.stars)}</td>
         ${compact ? "" : `<td class="c-growth${growthCol ? " sorted" : ""}">${growth}</td>`}
+        ${compact ? "" : `<td class="c-cmp"><label class="cmp"><input type="checkbox" data-compare="${p.id}"${picked.includes(p.id) ? " checked" : ""}><span>Compare<span class="sr-only"> ${esc(p.name)}</span></span></label></td>`}
         <td class="c-gh"><a class="gh" data-gh href="${esc(p.url)}" rel="noopener" target="_blank" aria-label="Open ${esc(p.name)} on GitHub (opens in a new tab)">GitHub</a></td>
       </tr>`;
     }).join("");
@@ -199,6 +204,7 @@
         <th scope="col" class="c-name">Project</th>
         <th scope="col" class="c-stars"${state.sort === "stars" && !compact ? ' aria-sort="' + (state.dir === "asc" ? "ascending" : "descending") + '"' : ""}>Stars</th>
         ${compact ? "" : `<th scope="col" class="c-growth"${growthCol ? ' aria-sort="' + (state.dir === "asc" ? "ascending" : "descending") + '"' : ""}>7 days</th>`}
+        ${compact ? "" : `<th scope="col" class="c-cmp"><span class="sr-only">Add to comparison</span></th>`}
         <th scope="col" class="c-gh"><span class="sr-only">GitHub link</span></th>
       </tr></thead>
       <tbody>${rows}</tbody></table>`;
@@ -304,6 +310,7 @@
           ${p.unavailable ? `<p class="notice warn"><strong>Currently unavailable on GitHub.</strong> We could not reach this repository at the last check. Figures below are from the last successful check.</p>` : ""}
           <p class="lede">${esc(p.summary)}</p>
           <a class="btn primary" data-gh href="${esc(p.url)}" rel="noopener" target="_blank">Open ${esc(p.name)} on GitHub<span class="sr-only"> (opens in a new tab)</span></a>
+          <button type="button" class="btn quiet" data-action="compare-add" data-id="${p.id}">${picked.includes(p.id) ? "Added to comparison" : "Add to comparison"}</button>
         </header>
         <div class="project-body">
           <section class="usecase">
@@ -407,6 +414,73 @@
     return { title: "Page not found", html: `<h1 tabindex="-1">Page not found</h1><p>This address does not match a page or a published project. The project may have been removed after a correction.</p><p><a class="btn" href="#/tools">Browse all tools</a></p>` };
   }
 
+
+  /* ---------- compare ---------- */
+  function compare(idStr) {
+    const ids = (idStr || "").split(",").map(Number).filter((n) => byId.has(n)).slice(0, MAX_COMPARE);
+    const items = ids.map((id) => byId.get(id));
+    const link = (list) => "#/compare/" + list.join(",");
+    if (items.length < 2) {
+      return { title: "Compare tools", html: `<p class="crumbs"><a href="#/tools">All tools</a></p>
+        <h1 tabindex="-1">Compare tools</h1>
+        <div class="empty"><p><strong>Pick two or three projects to compare.</strong> Tick “Compare” on a row in the list, or press “Add to comparison” on a project page. Then open the comparison from the bar at the bottom of the page.</p>
+        <p><a class="btn" href="#/tools">Browse all tools</a></p></div>` };
+    }
+    const na = `<span class="na">Unavailable</span>`;
+    const best = (vals, hi = true) => { const n = vals.filter((v) => typeof v === "number"); if (n.length < 2) return -1; const t = hi ? Math.max(...n) : Math.min(...n); return n.filter((v) => v === t).length === 1 ? vals.indexOf(t) : -1; };
+    const row = (label, cells, bestIdx = -1) => `<tr><th scope="row">${label}</th>${cells.map((c, i) => `<td${i === bestIdx ? ' class="best"' : ""}>${c}</td>`).join("")}</tr>`;
+    const stars = items.map((p) => p.stars);
+    const growth = items.map((p) => (p.growth7 === null || p.growth7 === undefined ? null : p.growth7));
+    const licText = (p) => (!p.license ? "License unknown" : p.license === "NOASSERTION" ? "Other or custom" : esc(p.license));
+    const head = items.map((p) => `<th scope="col"><a class="pname" href="${projectHref(p)}">${esc(p.name)}</a>
+        <a class="rm" href="${link(ids.filter((i) => i !== p.id))}" aria-label="Remove ${esc(p.name)} from the comparison">Remove</a></th>`).join("");
+    return {
+      title: "Compare: " + items.map((p) => p.name).join(" vs "),
+      html: `<p class="crumbs"><a href="#/tools">All tools</a></p>
+        <h1 tabindex="-1">Compare tools</h1>
+        <p class="lede">${items.map((p) => esc(p.name)).join(" and ")}, side by side. The highlighted cell leads on that row.</p>
+        <div class="cmp-wrap"><table class="cmp-table">
+          <caption class="sr-only">Comparison of ${items.map((p) => esc(p.name)).join(", ")}</caption>
+          <thead><tr><td></td>${head}</tr></thead>
+          <tbody>
+            ${row("What it is", items.map((p) => esc(p.summary)))}
+            ${row("Category", items.map((p) => esc((catBySlug.get(p.category) || {}).name || "")))}
+            ${row("Stars", items.map((p) => (p.stars === null ? na : `<span class="num">${fmt(p.stars)}</span>`)), best(stars))}
+            ${row("Gained, last 7 days", items.map((p, i) => (growth[i] === null ? `<span class="na">Insufficient history</span>` : `<span class="num">${signed(growth[i])}</span>`)), best(growth))}
+            ${row("Rank by stars", items.map((p) => (p.rank ? `<span class="num">${p.rank}</span>` : `<span class="na">Not ranked</span>`)), best(items.map((p) => p.rank || null), false))}
+            ${row("Language", items.map((p) => (p.language ? esc(p.language) : na)))}
+            ${row("License", items.map(licText))}
+            ${row("Last code push", items.map((p) => esc(dateFmt(p.pushed_at))))}
+            ${row("Status", items.map((p) => (p.archived ? "Archived on GitHub" : p.unavailable ? "Unavailable at last check" : "Active")))}
+            ${row("Use it to", items.map((p) => esc(p.use_case)))}
+            ${row("Before you start", items.map((p) => (p.setup ? esc(p.setup) : "—")))}
+            ${row("Source", items.map((p) => `<a class="gh" data-gh href="${esc(p.url)}" rel="noopener" target="_blank">Open on GitHub<span class="sr-only"> (opens in a new tab)</span></a>`))}
+          </tbody></table></div>
+        <p class="fine">Figures come from the GitHub REST API and were last checked ${esc(ago(DATA.refresh.last_successful_refresh))}.</p>
+        <p><button type="button" class="btn quiet" data-action="compare-clear">Clear selection</button></p>` };
+  }
+
+  function updateCompareBar() {
+    let bar = document.getElementById("cmp-bar");
+    if (!picked.length) { if (bar) bar.remove(); return; }
+    if (!bar) { bar = document.createElement("div"); bar.id = "cmp-bar"; bar.className = "cmp-bar"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Comparison"); document.body.appendChild(bar); }
+    const names = picked.map((id) => esc((byId.get(id) || {}).name || "")).join(", ");
+    bar.innerHTML = `<span class="cmp-names"><strong>Compare (${picked.length}/${MAX_COMPARE}):</strong> ${names}</span>
+      ${picked.length >= 2 ? `<a class="btn primary" href="#/compare/${picked.join(",")}">Open comparison</a>` : `<span class="muted">Pick one more</span>`}
+      <button type="button" class="btn quiet" data-action="compare-clear">Clear</button>`;
+  }
+
+  document.addEventListener("change", (e) => {
+    const c = e.target.closest && e.target.closest("input[data-compare]");
+    if (!c) return;
+    const id = +c.dataset.compare;
+    if (c.checked) {
+      if (picked.length >= MAX_COMPARE) { c.checked = false; return; }
+      if (!picked.includes(id)) picked.push(id);
+    } else picked = picked.filter((x) => x !== id);
+    updateCompareBar();
+  });
+
   /* ---------- boot ---------- */
   function use(data) {
     DATA = data;
@@ -420,6 +494,18 @@
     if (!b) return;
     if (b.dataset.action === "demo-on" && DEMO) { demoMode = true; use(DEMO); }
     if (b.dataset.action === "demo-off") { demoMode = false; use(REAL); }
+    if (b.dataset.action === "compare-add") {
+      const id = +b.dataset.id;
+      if (!picked.includes(id) && picked.length < MAX_COMPARE) picked.push(id);
+      b.textContent = picked.includes(id) ? "Added to comparison" : "Comparison is full (3 maximum)";
+      updateCompareBar();
+    }
+    if (b.dataset.action === "compare-clear") {
+      picked = [];
+      document.querySelectorAll("input[data-compare]").forEach((i) => { i.checked = false; });
+      updateCompareBar();
+      if (location.hash.startsWith("#/compare")) render();
+    }
   });
 
   window.addEventListener("hashchange", render);
