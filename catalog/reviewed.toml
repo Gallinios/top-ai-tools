@@ -1369,3 +1369,414 @@ id = 1108837393
 repo = "code-yeongyu/oh-my-openagent"
 reason = "Description too vague to review; revisit with the project docs."
 date = "2026-12-22"
+
+# ───────────────── Added 2026-12-22, second discovery round ─────────────────
+# Summaries are written from each repository's own description and topics. Check before publishing.
+
+[[project]]
+id = 888092115
+repo = "microsoft/markitdown"
+category = "search-retrieval"
+tags = ["markdown", "pdf", "office", "conversion", "python"]
+summary = "A Python tool that converts files and Office documents into Markdown so language models can read them."
+use_case = "Turn a folder of PDFs and Word files into Markdown before indexing them for retrieval."
+
+[[project]]
+id = 765083837
+repo = "opendatalab/MinerU"
+category = "search-retrieval"
+tags = ["pdf", "document-parsing", "ocr", "markdown", "json"]
+summary = "Converts complex documents such as PDFs and Office files into Markdown or JSON ready for LLM and agent workflows."
+use_case = "Extract text, layout and tables from scanned reports to feed a retrieval pipeline."
+
+[[project]]
+id = 656099147
+repo = "mem0ai/mem0"
+category = "agents"
+tags = ["memory", "agents", "library", "persistence"]
+summary = "A memory layer for AI agents and apps that keeps context between sessions."
+use_case = "Give a chatbot or agent lasting memory of a user's preferences across conversations."
+
+[[project]]
+id = 1201656210
+repo = "MemPalace/mempalace"
+category = "agents"
+tags = ["memory", "mcp", "chromadb", "python"]
+summary = "An open-source memory system for AI that stores context in ChromaDB and works through MCP."
+use_case = "Add long-term memory to an assistant without building your own storage layer."
+
+[[project]]
+id = 671269505
+repo = "BerriAI/litellm"
+category = "model-dev"
+tags = ["gateway", "api", "cost-tracking", "load-balancing", "python"]
+summary = "An AI gateway and Python SDK that calls more than 100 LLM APIs in one format, with cost tracking, guardrails, load balancing and logging."
+use_case = "Switch between model providers behind one OpenAI-style endpoint and track what each team spends."
+
+[[project]]
+id = 717197250
+repo = "QuantumNous/new-api"
+category = "model-dev"
+tags = ["gateway", "self-hosted", "routing", "access-control"]
+summary = "A self-hosted LLM gateway with OpenAI, Claude and Gemini compatible APIs, model routing, access control and usage tracking."
+use_case = "Run one internal endpoint for several providers, with per-user keys and cost accounting."
+
+[[project]]
+id = 955620917
+repo = "upstash/context7"
+category = "coding"
+tags = ["mcp", "documentation", "agents", "platform"]
+summary = "A platform that gives coding agents up-to-date library documentation, available as an MCP server."
+use_case = "Stop an assistant from using outdated APIs by letting it fetch current docs for the version you use."
+
+[[project]]
+id = 1054793726
+repo = "ChromeDevTools/chrome-devtools-mcp"
+category = "coding"
+tags = ["mcp", "browser", "debugging", "chrome", "puppeteer"]
+summary = "An MCP server that lets coding agents use Chrome DevTools to inspect and debug web pages."
+use_case = "Ask an agent to check a page's console errors or network calls in a real browser."
+
+[[project]]
+id = 1132001614
+repo = "vercel-labs/agent-browser"
+category = "agents"
+tags = ["browser", "automation", "cli", "agents"]
+summary = "A command-line tool for browser automation by AI agents."
+use_case = "Let an agent open pages, click and read results from a real browser through shell commands."
+
+[[project]]
+id = 1241960226
+repo = "alibaba/open-code-review"
+category = "coding"
+tags = ["code-review", "agents", "pipelines", "repository-context"]
+summary = "A code review tool that combines deterministic checks with an LLM agent to leave line-level comments using repository context."
+use_case = "Review a pull request automatically and get comments tied to specific lines."
+
+[[project]]
+id = 1042367133
+repo = "github/spec-kit"
+category = "coding"
+tags = ["spec-driven", "toolkit", "copilot", "process"]
+summary = "A toolkit for spec-driven development, where you write specifications first and let AI assistants build from them."
+use_case = "Start a feature from a written spec and a task list instead of an open-ended prompt."
+
+[[project]]
+id = 1182081931
+repo = "KnowifyLab/Understand-Anything"
+category = "coding"
+tags = ["knowledge-graph", "code-analysis", "claude-code", "codex"]
+summary = "Turns any codebase into an interactive knowledge graph you can explore, search and ask questions about."
+use_case = "Get oriented in an unfamiliar repository by browsing its structure and asking questions."
+
+[[project]]
+id = 1147094660
+repo = "HKUDS/nanobot"
+category = "agents"
+tags = ["personal-agent", "framework", "chatops", "discord"]
+summary = "A lightweight open-source personal agent framework with chat integrations such as Discord."
+use_case = "Run a small personal assistant that answers in your chat apps and uses tools."
+
+[[project]]
+id = 1124219907
+repo = "HKUDS/DeepTutor"
+category = "chat"
+tags = ["tutoring", "learning", "agents", "deep-research", "cli"]
+summary = "An open-source personalised AI tutor with interactive learning, deep research and a command-line tool."
+use_case = "Study a topic with an assistant that adapts explanations and tracks what you have learned."
+
+[[project]]
+id = 1133707766
+repo = "multica-ai/multica"
+category = "agents"
+tags = ["coding-agents", "workspace", "self-hosted", "team"]
+summary = "A shared team workspace for coding agents, connecting Claude Code, Codex and others to one board. Can be self-hosted."
+use_case = "Assign tasks to several coding agents from one board and follow their progress as a team."
+
+[[project]]
+id = 1193909050
+repo = "herdrdev/herdr"
+category = "agents"
+tags = ["coding-agents", "orchestration", "runtime", "cli"]
+summary = "A runtime for running and managing coding agents such as Claude Code and Codex from the command line."
+use_case = "Keep several coding agents running side by side and switch between them."
+
+[[project]]
+id = 1141782198
+repo = "jamiepine/voicebox"
+category = "speech-audio"
+tags = ["voice-cloning", "dictation", "whisper", "tts", "desktop-app"]
+summary = "An open-source AI voice studio for cloning voices, dictating and creating speech."
+use_case = "Dictate text or generate speech in a cloned voice on your own machine."
+
+[[project]]
+id = 743230067
+repo = "bilibili/GPT-SoVITS"
+category = "speech-audio"
+tags = ["tts", "voice-cloning", "few-shot", "training"]
+summary = "A text-to-speech system that can train a voice model from about one minute of sample audio."
+use_case = "Create a custom voice for narration from a short, consented recording."
+
+[[project]]
+id = 188660663
+repo = "CorentinJ/Real-Time-Voice-Cloning"
+category = "speech-audio"
+tags = ["voice-cloning", "tts", "pytorch", "python"]
+summary = "Clones a voice from a few seconds of audio and generates speech in it in real time."
+use_case = "Try voice cloning from a short sample, with the speaker's permission."
+
+[[project]]
+id = 571186647
+repo = "pathwaycom/pathway"
+category = "search-retrieval"
+tags = ["etl", "streaming", "rag", "python", "llm-pipelines"]
+summary = "A Python ETL framework for stream processing, real-time analytics, LLM pipelines and RAG."
+use_case = "Keep a retrieval index in sync with documents that change continuously."
+
+[[project]]
+id = 668195240
+repo = "pathwaycom/serviette"
+category = "search-retrieval"
+tags = ["rag", "no-code", "vector-database", "document-qa"]
+summary = "A no-code RAG server that keeps answers in sync with your documents and works with eight vector databases."
+use_case = "Stand up a question-answering service over company documents without writing a pipeline."
+
+[[project]]
+id = 130688011
+repo = "meilisearch/meilisearch"
+category = "search-retrieval"
+tags = ["search-engine", "hybrid-search", "api", "full-text"]
+summary = "A fast search engine with an API and AI-powered hybrid search for websites and applications."
+use_case = "Add typo-tolerant, semantic search to a site or app."
+
+[[project]]
+id = 575340621
+repo = "lencx/ChatGPT"
+category = "chat"
+tags = ["desktop-app", "chatgpt", "cross-platform"]
+summary = "A ChatGPT desktop application for Mac, Windows and Linux."
+use_case = "Use ChatGPT from a standalone desktop window instead of a browser tab."
+
+[[project]]
+id = 834369920
+repo = "jingyaogong/minimind"
+category = "model-dev"
+tags = ["training", "from-scratch", "small-model", "pytorch"]
+summary = "Code to train a 64-million-parameter language model from scratch in about two hours."
+use_case = "Learn how a small LLM is trained end to end on a single machine."
+
+[[exclusion]]
+id = 1142983825
+repo = "multica-ai/andrej-karpathy-skills"
+reason = "A single CLAUDE.md prompt file, not a tool."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1106996539
+repo = "nextlevelbuilder/ui-ux-pro-max-skill"
+reason = "Skill pack for coding agents, not a standalone tool."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 585146387
+repo = "shadcn-ui/ui"
+reason = "UI component library; AI is not its purpose."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1201173969
+repo = "JuliusBrussee/caveman"
+reason = "Skill and prompt pack; novelty claims not verified."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 909213664
+repo = "TauricResearch/TradingAgents"
+reason = "Finance research project outside the directory's categories."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 214587193
+repo = "supabase/supabase"
+reason = "General database platform; AI is not its purpose."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 669879380
+repo = "rasbt/LLMs-from-scratch"
+reason = "Book companion code (course rule)."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1104332987
+repo = "666ghj/MiroFish"
+reason = "Forecasting project outside the directory's categories; claims not verified."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 655099582
+repo = "mlabonne/llm-course"
+reason = "Course (course rule)."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1398080271
+repo = "storytold/photocraft"
+reason = "Photo editor with no stated AI function."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1212769188
+repo = "cathrynlavery/diagram-design"
+reason = "Skill pack for coding agents, not a standalone tool."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1010681419
+repo = "shareAI-lab/learn-claude-code"
+reason = "Teaching project (course rule)."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 753490180
+repo = "daytonaio/daytona"
+reason = "Repository is archived."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1432967563
+repo = "ccch1mneyyy/dsh-Go"
+reason = "Promotional wrapper; purpose and claims not verified."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1217040185
+repo = "tashfeenahmed/freellmapi"
+reason = "Free-token claims and routing around provider terms; not reviewed."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 290091948
+repo = "labmlai/annotated_deep_learning_paper_implementations"
+reason = "Paper tutorials and notes (course rule)."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1135212071
+repo = "coreyhaines31/marketingskills"
+reason = "Skill pack for coding agents, not a standalone tool."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1183325896
+repo = "emilkowalski/skills"
+reason = "Skill pack for coding agents, not a standalone tool."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 620936652
+repo = "xtekky/gpt4free"
+reason = "Free access to commercial models through unofficial routes; not reviewed."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1423101235
+repo = "Gathin23/cleanyourtv"
+reason = "TV debloating utility outside the directory's categories."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 551376520
+repo = "tw93/Pake"
+reason = "Website-to-desktop packager; AI is not its purpose."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 974186260
+repo = "sansan0/TrendRadar"
+reason = "News and opinion monitor outside the directory's categories."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1116260703
+repo = "gsd-build/get-shit-done"
+reason = "Repository is archived; prompt system for one coding agent."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 783730789
+repo = "Lordog/dive-into-llms"
+reason = "Tutorial series (course rule)."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1053118194
+repo = "bojieli/ai-agent-book"
+reason = "Book and companion code (course rule)."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1167300963
+repo = "Imbad0202/academic-research-skills"
+reason = "Skill pack for coding agents, not a standalone tool."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1079456184
+repo = "K-Dense-AI/scientific-agent-skills"
+reason = "Skill library; usage claims not verified."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1012087571
+repo = "router-for-me/CLIProxyAPI"
+reason = "Wraps coding-agent subscriptions as an API and promotes free access; not reviewed."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 969302809
+repo = "hesreallyhim/awesome-claude-code"
+reason = "Curated list (link-list rule)."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1126947080
+repo = "obsidianmd/obsidian-skills"
+reason = "Skill pack for coding agents, not a standalone tool."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 634224458
+repo = "AntonOsika/gpt-engineer"
+reason = "Repository is archived."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 838695230
+repo = "DavidHDev/react-bits"
+reason = "React component library; AI is not its purpose."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 942867788
+repo = "elder-plinius/CL4R1T4S"
+reason = "Collection of leaked system prompts (link-list rule)."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1134426800
+repo = "sickn33/agentic-awesome-skills"
+reason = "Skill collection, not a standalone tool."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 287463830
+repo = "microsoft/qlib"
+reason = "Quantitative finance platform outside the directory's categories."
+date = "2026-12-22"
+
+[[exclusion]]
+id = 1383809012
+repo = "yetone/magpie"
+reason = "Pools paid subscriptions across providers; terms risk, not reviewed."
+date = "2026-12-22"
