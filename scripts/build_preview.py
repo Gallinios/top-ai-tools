@@ -44,8 +44,12 @@ def build_demo(db_path: Path) -> dict:
                 continue                                    # leave gaps: "Insufficient history"
             rate = rng.lognormvariate(-5.6, 1.0)            # typical weekly growth ~0.4%
             delta = int(stars * rate) if roll > 0.1 else -rng.randint(1, 40)   # a few losses
-            conn.execute("INSERT OR REPLACE INTO snapshots(github_id, day, stars, checked_at) VALUES(?,?,?,?)",
-                         (gid, week_ago, max(0, stars - delta), week_ago + "T12:00:00Z"))
+            start = max(0, stars - delta)
+            for k in range(0, 7):
+                d = (date.fromisoformat(week_ago) + timedelta(days=k)).isoformat()
+                v = start + int(delta * k / 7) + (rng.randint(-2, 2) if k else 0)
+                conn.execute("INSERT OR REPLACE INTO snapshots(github_id, day, stars, checked_at) VALUES(?,?,?,?)",
+                             (gid, d, max(0, v), d + "T12:00:00Z"))
         conn.commit()
         data = export.build(conn, cfg)
         conn.close()

@@ -256,8 +256,6 @@ main.wrap { padding-bottom: 5rem; }
     color-scheme: dark;
   }
 }
-.theme-btn { font: inherit; background: transparent; color: var(--ink); border: 1px solid var(--ink-2); padding: 0.3rem 0.7rem; cursor: pointer; margin-left: 1rem; }
-.theme-btn:hover { border-color: var(--ink); }
 
 /* Logos (owner avatars) */
 .logo { width: 2.25rem; height: 2.25rem; border-radius: 6px; flex: none; background: var(--sheet); object-fit: cover; border: 1px solid var(--rule); }
@@ -279,3 +277,48 @@ main.wrap { padding-bottom: 5rem; }
 .card .cfoot { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
 .card .cstars { font-weight: 750; }
 .card .pos { color: var(--ink-2); font-size: var(--step--1); }
+
+/* Theme toggle: moon in light mode, sun in dark mode */
+.theme-btn { display: inline-flex; align-items: center; justify-content: center; width: 2.2rem; height: 2.2rem; margin-left: 1rem; padding: 0; background: transparent; color: var(--ink); border: 1px solid var(--ink-2); border-radius: 50%; cursor: pointer; transition: border-color .2s, background .2s; }
+.theme-btn:hover { border-color: var(--ink); background: var(--sheet); }
+.theme-btn svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s; }
+.theme-btn:hover svg { transform: rotate(18deg); }
+.theme-btn .i-sun { display: none; }
+:root[data-theme="dark"] .theme-btn .i-sun { display: block; }
+:root[data-theme="dark"] .theme-btn .i-moon { display: none; }
+
+/* Category icons */
+.cat-ico { fill: none; stroke: var(--cobalt); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.cats a { grid-template-columns: auto 1fr auto; gap: 0 0.8rem; align-items: start; }
+.cats a .cat-ico { grid-row: 1 / span 2; margin-top: 0.1rem; transition: transform .25s; }
+.cats a:hover .cat-ico { transform: scale(1.12); }
+.cats a .cat-name { grid-column: 2; } .cats a .cat-task { grid-column: 2; } .cats a .cat-count { grid-column: 3; grid-row: 1; }
+.h1-ico { display: flex; align-items: center; gap: 0.7rem; }
+
+/* Charts */
+.hbars { list-style: none; margin: 0; padding: 0; }
+.hbars li { display: grid; grid-template-columns: 11rem 1fr 5rem; gap: 0.8rem; align-items: center; padding: 0.4rem 0; border-bottom: 1px solid var(--rule); }
+.hbars a { display: flex; align-items: center; gap: 0.5rem; color: var(--ink); text-decoration: none; }
+.hbars a:hover .hb-name { text-decoration: underline; }
+.hb-track { height: 0.7rem; background: var(--sheet); display: block; }
+.hb-track span { display: block; height: 100%; background: var(--cobalt); transform-origin: left; animation: grow .7s ease-out both; }
+.hbars .num { text-align: right; }
+.linechart { width: 100%; height: auto; max-width: 36rem; display: block; margin: 0.4rem 0 1rem; }
+.linechart text { fill: var(--ink-2); font-size: 11px; }
+.linechart .ax { stroke: var(--rule); stroke-width: 1; }
+.linechart .line { fill: none; stroke: var(--cobalt); stroke-width: 2.2; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; animation: draw 1s ease-out both; }
+.linechart .area { fill: var(--cobalt); opacity: .12; }
+.linechart .dot { fill: var(--cobalt); }
+.chart-h { margin-top: 1.4rem; }
+@media (max-width: 40rem) { .hbars li { grid-template-columns: 8rem 1fr 4rem; gap: 0.5rem; } }
+
+/* Subtle motion */
+@keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+main > * { animation: fadein .25s ease-out both; }
+.card { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,.12); border-color: var(--cobalt); }
+.bar span { transform-origin: right; animation: grow .6s ease-out both; }
+.logo { transition: transform .2s; } a:hover > .logo, .pn:hover .logo { transform: scale(1.06); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .linechart .line { stroke-dasharray: none; } }

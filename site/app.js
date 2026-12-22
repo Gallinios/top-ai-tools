@@ -39,6 +39,44 @@
       i.replaceWith(sp);
     }
   }, true);
+  const ICONS = {
+    "local-models": '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/>',
+    "agents": '<rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 4v4M9 13h.01M15 13h.01M9 17h6"/><circle cx="12" cy="3" r="1"/>',
+    "search-retrieval": '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',
+    "coding": '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>',
+    "chat": '<path d="M4 5h16v11H9l-5 4z"/>',
+    "image-video": '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>',
+    "speech-audio": '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    "model-dev": '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 15h8"/>',
+  };
+  const icon = (slug, size = 22) => `<svg class="cat-ico" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${ICONS[slug] || ICONS.chat}</svg>`;
+  const applyTheme = (t) => {
+    document.documentElement.setAttribute("data-theme", t);
+    const b = document.querySelector(".theme-btn");
+    if (b) { b.setAttribute("aria-label", t === "dark" ? "Switch to light theme" : "Switch to dark theme"); b.setAttribute("aria-pressed", String(t === "dark")); }
+  };
+  const currentTheme = () => document.documentElement.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const chart = (hist) => {
+    if (!hist || hist.length < 2) return `<p class="muted">The chart appears once there are two days of history. Daily snapshots build it up over time.</p>`;
+    const W = 560, H = 190, pl = 52, pr = 12, pt = 12, pb = 26;
+    const vals = hist.map((h) => h[1]); let lo = Math.min(...vals), hi = Math.max(...vals);
+    if (hi === lo) { hi += 1; lo -= 1; }
+    const x = (i) => pl + (i * (W - pl - pr)) / (hist.length - 1), y = (v) => pt + (1 - (v - lo) / (hi - lo)) * (H - pt - pb);
+    const pts = hist.map((h, i) => `${x(i).toFixed(1)},${y(h[1]).toFixed(1)}`).join(" ");
+    const area = `${x(0)},${H - pb} ${pts} ${x(hist.length - 1)},${H - pb}`;
+    const d = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+    return `<svg class="linechart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Stars from ${d(hist[0][0])} to ${d(hist[hist.length - 1][0])}: ${fmt(vals[0])} to ${fmt(vals[vals.length - 1])}">
+      <line x1="${pl}" x2="${W - pr}" y1="${y(lo)}" y2="${y(lo)}" class="ax"/><line x1="${pl}" x2="${W - pr}" y1="${y(hi)}" y2="${y(hi)}" class="ax"/>
+      <text x="${pl - 6}" y="${y(hi) + 4}" text-anchor="end">${fmt(hi)}</text><text x="${pl - 6}" y="${y(lo) + 4}" text-anchor="end">${fmt(lo)}</text>
+      <text x="${pl}" y="${H - 6}">${d(hist[0][0])}</text><text x="${W - pr}" y="${H - 6}" text-anchor="end">${d(hist[hist.length - 1][0])}</text>
+      <polygon points="${area}" class="area"/><polyline points="${pts}" class="line" pathLength="1"/>
+      <circle cx="${x(hist.length - 1)}" cy="${y(vals[vals.length - 1])}" r="3.5" class="dot"/></svg>`;
+  };
+  const catChart = () => {
+    const tot = DATA.categories.map((c) => ({ c, s: DATA.projects.filter((p) => !p.archived && p.category === c.slug).reduce((a, p) => a + (p.stars || 0), 0) })).sort((a, b) => b.s - a.s);
+    const max = Math.max(1, ...tot.map((t) => t.s));
+    return `<ul class="hbars">${tot.map((t) => `<li><a href="#/category/${t.c.slug}">${icon(t.c.slug, 16)}<span class="hb-name">${esc(t.c.name)}</span></a><span class="hb-track" aria-hidden="true"><span style="width:${(t.s / max * 100).toFixed(1)}%"></span></span><span class="num">${fmt(t.s)}</span></li>`).join("")}</ul>`;
+  };
   const getView = () => { try { return localStorage.getItem("view") === "cards" ? "cards" : "table"; } catch (_) { return "table"; } };
   const setPref = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
   const projectHref = (p) => `#/project/${p.id}/${p.name}`;
@@ -131,7 +169,7 @@
     const hasGrowth = active.some((p) => p.growth7 !== null && p.growth7 !== undefined);
     const growers = hasGrowth ? L.query(DATA.projects, { ...L.DEFAULTS, sort: "growth" }, 5).items.filter((p) => p.growth7 !== null) : [];
     const cats = DATA.categories.map((c) => `
-      <li><a href="#/category/${c.slug}"><span class="cat-name">${esc(c.name)}</span><span class="cat-task">${esc(c.task)}</span><span class="cat-count">${c.count}</span></a></li>`).join("");
+      <li><a href="#/category/${c.slug}">${icon(c.slug)}<span class="cat-name">${esc(c.name)}</span><span class="cat-task">${esc(c.task)}</span><span class="cat-count">${c.count}</span></a></li>`).join("");
     const growthBlock = hasGrowth
       ? `<ol class="mini">${growers.map((p) => `<li><a href="${projectHref(p)}">${esc(p.name)}</a><span class="num up">${signed(p.growth7)}</span></li>`).join("")}</ol>
          <p class="more"><a href="#/tools?sort=growth">All projects by stars gained this week</a></p>`
@@ -157,6 +195,11 @@
       <section aria-labelledby="h-cats" class="block">
         <h2 id="h-cats">Browse by task</h2>
         <ul class="cats">${cats}</ul>
+      </section>
+      <section aria-labelledby="h-pop" class="block">
+        <h2 id="h-pop">Popularity by task</h2>
+        <p class="muted">Combined GitHub stars of the listed projects in each category.</p>
+        ${catChart()}
       </section>
       <div class="split">
         <section aria-labelledby="h-top" class="block">
@@ -258,7 +301,7 @@
 
     const head = catSlug
       ? `<p class="crumbs"><a href="#/tools">All tools</a></p>
-         <h1 tabindex="-1">${esc(cat.name)}</h1>
+         <h1 tabindex="-1" class="h1-ico">${icon(cat.slug, 30)}${esc(cat.name)}</h1>
          <p class="lede">For when you need to: ${esc(cat.task.toLowerCase())}.</p>
          <details class="guide-box" open><summary>How to choose</summary><p>${esc(cat.guide)}</p></details>`
       : `<h1 tabindex="-1">All tools</h1><p class="lede">Every published project, listed once. ${state.status === "active" ? "Archived projects are hidden from rankings; switch the status filter to see them." : ""}</p>`;
@@ -361,6 +404,8 @@
               ${row("Last code push", esc(dateFmt(p.pushed_at)))}
               ${row("Last checked", esc(dateFmt(p.checked_at, true)))}
             </dl>
+            <h2 class="chart-h">Stars over time</h2>
+            ${chart(p.history)}
             <p class="fine">Figures come from the GitHub REST API. The license is what GitHub detects; public visibility alone does not make code open source.</p>
           </section>
         </div>
@@ -524,9 +569,8 @@
     if (b.dataset.action === "demo-on" && DEMO) { demoMode = true; use(DEMO); }
     if (b.dataset.action === "demo-off") { demoMode = false; use(REAL); }
     if (b.dataset.action === "theme") {
-      const cur = document.documentElement.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-      const next = cur === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next); setPref("theme", next);
+      const next = currentTheme() === "dark" ? "light" : "dark";
+      applyTheme(next); setPref("theme", next);
     }
     if (b.dataset.action === "view-cards" || b.dataset.action === "view-table") {
       setPref("view", b.dataset.action === "view-cards" ? "cards" : "table"); render();
@@ -545,6 +589,7 @@
     }
   });
 
+  applyTheme(currentTheme());
   window.addEventListener("hashchange", render);
 
   async function load() {

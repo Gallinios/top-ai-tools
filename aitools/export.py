@@ -31,6 +31,10 @@ def build(conn, cfg: dict) -> dict:
            FROM editorial e JOIN repos r USING(github_id)
            WHERE e.github_id NOT IN (SELECT github_id FROM exclusions) AND r.status != 'gone'
            ORDER BY r.github_id""").fetchall()
+    hist = {}
+    for gid, day, st in conn.execute(
+            "SELECT github_id, day, stars FROM snapshots WHERE day >= date((SELECT MAX(day) FROM snapshots), '-60 day') ORDER BY day"):
+        hist.setdefault(gid, []).append([day, st])
     projects = []
     for r in rows:
         stars = r["stargazers_count"]
@@ -53,6 +57,7 @@ def build(conn, cfg: dict) -> dict:
             "fork": bool(r["is_fork"]),
             "unavailable": r["status"] == "unavailable",
             "rank": rank_of.get(r["github_id"]),
+            "history": hist.get(r["github_id"], []),
             "checked_at": r["last_checked_at"],
         })
     for p in projects:
