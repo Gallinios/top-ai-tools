@@ -72,6 +72,12 @@
       <polygon points="${area}" class="area"/><polyline points="${pts}" class="line" pathLength="1"/>
       <circle cx="${x(hist.length - 1)}" cy="${y(vals[vals.length - 1])}" r="3.5" class="dot"/></svg>`;
   };
+  const spark = (hist) => {
+    if (!hist || hist.length < 2) return "";
+    const v = hist.map((h) => h[1]), lo = Math.min(...v), hi = Math.max(...v), W = 72, H = 22;
+    const pts = v.map((x, i) => `${(i * (W - 2) / (v.length - 1) + 1).toFixed(1)},${(H - 2 - (hi === lo ? 0.5 : (x - lo) / (hi - lo)) * (H - 4)).toFixed(1)}`).join(" ");
+    return `<svg class="spark" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Stars from ${fmt(v[0])} to ${fmt(v[v.length - 1])}"><polyline points="${pts}"/></svg>`;
+  };
   const catChart = () => {
     const tot = DATA.categories.map((c) => ({ c, s: DATA.projects.filter((p) => !p.archived && p.category === c.slug).reduce((a, p) => a + (p.stars || 0), 0) })).sort((a, b) => b.s - a.s);
     const max = Math.max(1, ...tot.map((t) => t.s));
@@ -81,6 +87,7 @@
   const isFav = (id) => getFavs().includes(id);
   const favBtn = (p, cls = "") => `<button type="button" class="fav ${cls}" data-action="fav" data-id="${p.id}" aria-pressed="${isFav(p.id)}" aria-label="${isFav(p.id) ? "Remove" : "Save"} ${esc(p.name)} ${isFav(p.id) ? "from" : "to"} favorites" title="Favorite"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3 5 6.4 5c2 0 3.5 1.1 5.6 3.2C14.1 6.1 15.6 5 17.6 5 21 5 22.8 8.6 21.5 11.8 19.500 16.400 12 21 12 21z"/></svg></button>`;
   const updateFavCount = () => { const n = getFavs().length, el = document.getElementById("fav-count"); if (el) el.textContent = n ? ` (${n})` : ""; };
+  let NEWS = null;
   const getView = () => { try { return localStorage.getItem("view") === "cards" ? "cards" : "table"; } catch (_) { return "table"; } };
   const setPref = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
   const projectHref = (p) => `#/project/${p.id}/${p.name}`;
@@ -229,6 +236,11 @@
             <h2 id="h-grow">Fastest growing this week</h2>
             ${growthBlock}
           </section>
+          <section aria-labelledby="h-news" class="block" id="home-news" hidden>
+            <h2 id="h-news">Latest AI news</h2>
+            <ul class="plain" id="home-news-list"></ul>
+            <p class="more"><a href="#/news">More AI news</a></p>
+          </section>
           <section aria-labelledby="h-guides" class="block">
             <h2 id="h-guides">Guides</h2>
             <ul class="plain">${GUIDES.map((g) => `<li><a href="#/guides/${g.slug}">${esc(g.title)}</a></li>`).join("")}</ul>
@@ -236,6 +248,14 @@
         </aside>
       </div>`,
       after() {
+        const showNews = (n) => {
+          const items = ((n && n.items) || []).slice(0, 4), box = document.getElementById("home-news");
+          if (!box || !items.length) return;
+          document.getElementById("home-news-list").innerHTML = items.map((i) => `<li><a href="${esc(i.url)}" rel="noopener nofollow" target="_blank">${esc(i.title)}</a><span class="muted"> ${esc(i.source)}</span></li>`).join("");
+          box.hidden = false;
+        };
+        if (NEWS) showNews(NEWS);
+        else fetch("data/news.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((n) => { NEWS = n; showNews(n); });
         $app.querySelector("[data-form=home-search]").addEventListener("submit", (e) => {
           e.preventDefault();
           const q = e.target.q.value.trim();
@@ -255,7 +275,7 @@
         <div class="pn">${logo(p)}<div><a class="pname" href="${projectHref(p)}">${esc(p.name)}</a>${p.archived ? `<span class="flag">Archived</span>` : ""}
           <div class="pos">#${positions.get(p.id) ?? "–"} · ${esc(cat ? cat.name : "")}${p.language ? " · " + esc(p.language) : ""}${showNew && p.created_at ? " · Created " + esc(dateFmt(p.created_at)) : ""}</div></div></div>
         <p class="psum">${esc(p.summary)}</p>
-        <div class="cfoot"><span class="cstars">${p.stars === null ? "Unavailable" : "★ " + fmt(p.stars)}</span>${g}</div>
+        <div class="cfoot"><span class="cstars">${p.stars === null ? "Unavailable" : "★ " + fmt(p.stars)}</span>${spark(p.history)}${g}</div>
         <div class="cfoot"><label class="cmp"><input type="checkbox" data-compare="${p.id}"${picked.includes(p.id) ? " checked" : ""}><span>Compare<span class="sr-only"> ${esc(p.name)}</span></span></label>
           ${favBtn(p)}<a class="gh" data-gh href="${esc(p.url)}" rel="noopener" target="_blank" aria-label="Open ${esc(p.name)} on GitHub (opens in a new tab)">GitHub</a></div>
       </li>`;
@@ -283,7 +303,7 @@
           ${compact ? "" : `<p class="pmeta">${esc(cat ? cat.name : "")}${p.language ? `<span class="sep" aria-hidden="true"></span>${esc(p.language)}` : ""}</p>`}</div></div>
         </td>
         <td class="c-stars">${stars}${starBar(p.stars)}</td>
-        ${compact ? "" : `<td class="c-growth${growthCol ? " sorted" : ""}" data-lbl="${glabel}">${growth}</td>`}
+        ${compact ? "" : `<td class="c-growth${growthCol ? " sorted" : ""}" data-lbl="${glabel}">${growth}${growthCol ? spark(p.history) : ""}</td>`}
         ${compact ? "" : `<td class="c-cmp"><label class="cmp"><input type="checkbox" data-compare="${p.id}"${picked.includes(p.id) ? " checked" : ""}><span>Compare<span class="sr-only"> ${esc(p.name)}</span></span></label></td>`}
         <td class="c-gh">${favBtn(p)}<a class="gh" data-gh href="${esc(p.url)}" rel="noopener" target="_blank" aria-label="Open ${esc(p.name)} on GitHub (opens in a new tab)">GitHub</a></td>
       </tr>`;
@@ -394,7 +414,6 @@
   }
 
   /* ---------- AI news (fetched daily by the pipeline, links to the original articles) ---------- */
-  let NEWS = null;
   function newsView() {
     const draw = (n) => {
       const items = (n && n.items) || [];

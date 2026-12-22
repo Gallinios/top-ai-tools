@@ -413,3 +413,10 @@ input::placeholder { color: var(--ink-2); opacity: 1; }
 .news li { padding: 0.8rem 0; border-bottom: 1px solid var(--rule); }
 .news li > a { font-weight: 650; font-size: var(--step-1); }
 .news .meta { display: block; color: var(--ink-2); font-size: 0.9rem; margin-top: 0.2rem; }
+
+.spark { display: inline-block; vertical-align: middle; margin: 0 0.6rem; }
+.spark polyline { fill: none; stroke: var(--cobalt); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.c-growth .spark { display: block; margin: 0.2rem 0 0 auto; }
+.cfoot .spark { margin: 0; }
+#home-news[hidden] { display: none; }
+#home-news .plain li { margin-bottom: 0.5rem; }
