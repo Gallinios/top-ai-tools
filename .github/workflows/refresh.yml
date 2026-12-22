@@ -30,7 +30,7 @@ jobs:
         with: { python-version: "3.12" }
 
       - name: Restore database from data branch
-        run: scripts/ci_state.sh restore
+        run: bash scripts/ci_state.sh restore
 
       - name: Run one refresh batch
         id: batch
@@ -42,7 +42,7 @@ jobs:
 
       - name: Save database to data branch
         if: always()
-        run: scripts/ci_state.sh save "hourly refresh"
+        run: bash scripts/ci_state.sh save "hourly refresh"
 
       - name: Alert after two consecutive failed runs
         if: always()

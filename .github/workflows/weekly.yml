@@ -24,12 +24,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: scripts/ci_state.sh restore
+      - run: bash scripts/ci_state.sh restore
       - name: Discover
         if: github.event.schedule == '40 23 * * *' || github.event_name == 'workflow_dispatch'
         env: { GITHUB_TOKEN: "${{ secrets.DIRECTORY_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}" }
         run: python -m aitools discover ${{ inputs.backfill && '--backfill' || '' }}
-      - run: scripts/ci_state.sh save "discovery"
+      - run: bash scripts/ci_state.sh save "discovery"
         if: always()
       - name: Open review pull request
         if: github.event.schedule == '15 6 * * 1' || github.event_name == 'workflow_dispatch'
