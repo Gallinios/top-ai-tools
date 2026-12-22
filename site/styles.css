@@ -346,3 +346,10 @@ input::placeholder { color: var(--ink-2); opacity: 1; }
 
 /* Category count badge */
 .cats .cat-count { align-self: start; min-width: 1.7rem; padding: 0.05rem 0.45rem; text-align: center; font-size: 0.85rem; font-variant-numeric: tabular-nums; border: 1px solid var(--ink-2); border-radius: 999px; color: var(--ink); background: var(--sheet); }
+
+/* Home search: calmer size */
+.bigsearch { max-width: 36rem; }
+.bigsearch label { font-size: 0.95rem; }
+.bigsearch input { font-size: 1rem; padding: 0.6rem 0.85rem; }
+.bigsearch button { font-size: 0.95rem; padding: 0 1.2rem; }
+.bigsearch input::placeholder { font-size: 0.95rem; }
