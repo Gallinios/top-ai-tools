@@ -29,6 +29,18 @@
     if (h < 48) return `${Math.round(h)} hours ago`;
     return `${Math.round(h / 24)} days ago`;
   };
+  const ownerOf = (p) => p.name.split("/")[0];
+  const logo = (p, cls = "") => `<img class="logo ${cls}" src="https://github.com/${encodeURIComponent(ownerOf(p))}.png?size=96" width="${cls === "xl" ? 64 : 36}" height="${cls === "xl" ? 64 : 36}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-letter="${esc(ownerOf(p).charAt(0).toUpperCase())}">`;
+  document.addEventListener("error", (e) => {
+    const i = e.target;
+    if (i && i.tagName === "IMG" && i.classList.contains("logo")) {
+      const sp = document.createElement("span");
+      sp.className = i.className + " fallback"; sp.setAttribute("aria-hidden", "true"); sp.textContent = i.dataset.letter || "?";
+      i.replaceWith(sp);
+    }
+  }, true);
+  const getView = () => { try { return localStorage.getItem("view") === "cards" ? "cards" : "table"; } catch (_) { return "table"; } };
+  const setPref = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
   const projectHref = (p) => `#/project/${p.id}/${p.name}`;
   const starBar = (stars) => {
     if (stars === null || stars === undefined) return "";
@@ -174,6 +186,21 @@
   }
 
   /* ---------- list (All tools and Category) ---------- */
+  function cards(items, positions) {
+    return `<ul class="cards">${items.map((p) => {
+      const cat = catBySlug.get(p.category);
+      const g = p.growth7 === null || p.growth7 === undefined ? `<span class="na">Insufficient history</span>` : `<span class="num ${p.growth7 > 0 ? "up" : p.growth7 < 0 ? "down" : ""}">${signed(p.growth7)} this week</span>`;
+      return `<li class="card">
+        <div class="pn">${logo(p)}<div><a class="pname" href="${projectHref(p)}">${esc(p.name)}</a>${p.archived ? `<span class="flag">Archived</span>` : ""}
+          <div class="pos">#${positions.get(p.id) ?? "–"} · ${esc(cat ? cat.name : "")}${p.language ? " · " + esc(p.language) : ""}</div></div></div>
+        <p class="psum">${esc(p.summary)}</p>
+        <div class="cfoot"><span class="cstars">${p.stars === null ? "Unavailable" : "★ " + fmt(p.stars)}</span>${g}</div>
+        <div class="cfoot"><label class="cmp"><input type="checkbox" data-compare="${p.id}"${picked.includes(p.id) ? " checked" : ""}><span>Compare<span class="sr-only"> ${esc(p.name)}</span></span></label>
+          <a class="gh" data-gh href="${esc(p.url)}" rel="noopener" target="_blank" aria-label="Open ${esc(p.name)} on GitHub (opens in a new tab)">GitHub</a></div>
+      </li>`;
+    }).join("")}</ul>`;
+  }
+
   function table(items, state, positions, compact) {
     const growthCol = state.sort === "growth";
     const rows = items.map((p) => {
@@ -186,10 +213,11 @@
       return `<tr>
         <td class="c-pos num">${pos ?? ""}</td>
         <td class="c-name">
+          <div class="pn">${logo(p)}<div>
           <a class="pname" href="${projectHref(p)}">${esc(p.name)}</a>
           ${p.archived ? `<span class="flag">Archived</span>` : ""}
           <p class="psum">${esc(p.summary)}</p>
-          ${compact ? "" : `<p class="pmeta">${esc(cat ? cat.name : "")}${p.language ? `<span class="sep" aria-hidden="true"></span>${esc(p.language)}` : ""}</p>`}
+          ${compact ? "" : `<p class="pmeta">${esc(cat ? cat.name : "")}${p.language ? `<span class="sep" aria-hidden="true"></span>${esc(p.language)}` : ""}</p>`}</div></div>
         </td>
         <td class="c-stars">${stars}${starBar(p.stars)}</td>
         ${compact ? "" : `<td class="c-growth${growthCol ? " sorted" : ""}">${growth}</td>`}
@@ -270,7 +298,8 @@
       <p class="summary" role="status" aria-live="polite">${res.total ? `Showing ${res.offset + 1}–${res.offset + res.items.length} of ${nf.format(res.total)} projects, ranked by ${sortLabel}, ${dirLabel}.` : ""}
         ${filtered && res.total ? `<a href="${base}">Reset filters</a>` : ""}</p>
       ${noGrowthYet ? `<p class="notice info">No project has seven days of history yet, so all are listed as “Insufficient history” in ID order. Weekly figures start on ${esc(dateFmt(DATA.refresh.growth_available_from))}.</p>` : ""}
-      ${res.total ? table(res.items, state, res.positions, false) : empty}
+      ${res.total ? `<div class="viewsw" role="group" aria-label="Layout"><button type="button" data-action="view-table" aria-pressed="${getView() === "table"}">Table</button><button type="button" data-action="view-cards" aria-pressed="${getView() === "cards"}">Cards</button></div>` : ""}
+      ${res.total ? (getView() === "cards" ? cards(res.items, res.positions) : table(res.items, state, res.positions, false)) : empty}
       ${pager}`,
       after() {
         const f = $app.querySelector("[data-form=controls]");
@@ -305,7 +334,7 @@
       <p class="crumbs"><a href="#/category/${p.category}">${esc(cat.name)}</a></p>
       <article class="project">
         <header>
-          <h1 tabindex="-1" class="pname-xl">${esc(p.name)}</h1>
+          <div class="title-row">${logo(p, "xl")}<h1 tabindex="-1" class="pname-xl">${esc(p.name)}</h1></div>
           ${p.archived ? `<p class="notice warn"><strong>Archived on GitHub.</strong> The owners have marked this repository read-only. It is excluded from the rankings and kept here for reference.</p>` : ""}
           ${p.unavailable ? `<p class="notice warn"><strong>Currently unavailable on GitHub.</strong> We could not reach this repository at the last check. Figures below are from the last successful check.</p>` : ""}
           <p class="lede">${esc(p.summary)}</p>
@@ -432,7 +461,7 @@
     const stars = items.map((p) => p.stars);
     const growth = items.map((p) => (p.growth7 === null || p.growth7 === undefined ? null : p.growth7));
     const licText = (p) => (!p.license ? "License unknown" : p.license === "NOASSERTION" ? "Other or custom" : esc(p.license));
-    const head = items.map((p) => `<th scope="col"><a class="pname" href="${projectHref(p)}">${esc(p.name)}</a>
+    const head = items.map((p) => `<th scope="col">${logo(p)} <a class="pname" href="${projectHref(p)}">${esc(p.name)}</a>
         <a class="rm" href="${link(ids.filter((i) => i !== p.id))}" aria-label="Remove ${esc(p.name)} from the comparison">Remove</a></th>`).join("");
     return {
       title: "Compare: " + items.map((p) => p.name).join(" vs "),
@@ -494,6 +523,14 @@
     if (!b) return;
     if (b.dataset.action === "demo-on" && DEMO) { demoMode = true; use(DEMO); }
     if (b.dataset.action === "demo-off") { demoMode = false; use(REAL); }
+    if (b.dataset.action === "theme") {
+      const cur = document.documentElement.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      const next = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next); setPref("theme", next);
+    }
+    if (b.dataset.action === "view-cards" || b.dataset.action === "view-table") {
+      setPref("view", b.dataset.action === "view-cards" ? "cards" : "table"); render();
+    }
     if (b.dataset.action === "compare-add") {
       const id = +b.dataset.id;
       if (!picked.includes(id) && picked.length < MAX_COMPARE) picked.push(id);
