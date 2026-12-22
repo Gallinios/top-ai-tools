@@ -1,0 +1,74 @@
+# Hourly refresh batch. The SQLite database lives on an orphan `data` branch
+# (one amended commit, so history does not bloat the repo). When the day's cycle
+# finishes, the job ranks, exports site/data/catalog.json and redeploys Pages.
+name: refresh
+
+on:
+  schedule:
+    - cron: "5 * * * *"      # minute 5 of every hour, UTC
+  workflow_dispatch:
+
+concurrency:
+  group: pipeline            # never run two pipeline jobs on the same database at once
+  cancel-in-progress: false
+
+permissions:
+  contents: write            # push the database to the data branch
+  issues: write              # open an alert issue after two failed runs
+  pages: write
+  id-token: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      exported: ${{ steps.batch.outputs.exported }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+
+      - name: Restore database from data branch
+        run: scripts/ci_state.sh restore
+
+      - name: Run one refresh batch
+        id: batch
+        env:
+          GITHUB_TOKEN: ${{ secrets.DIRECTORY_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          python -m aitools hourly | tee batch.json
+          echo "exported=$(python -c 'import json;print(str(json.load(open("batch.json")).get("exported", False)).lower())')" >> "$GITHUB_OUTPUT"
+
+      - name: Save database to data branch
+        if: always()
+        run: scripts/ci_state.sh save "hourly refresh"
+
+      - name: Alert after two consecutive failed runs
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          python -m aitools check > check.json; code=$?
+          set -e
+          if [ "$code" = "2" ]; then
+            title="Refresh failing: two or more consecutive failed runs"
+            existing=$(gh issue list --state open --search "$title in:title" --json number -q '.[0].number')
+            body=$(printf 'Automated alert from run %s.\n\n```json\n%s\n```\n\nSee docs/RECOVERY.md.' "$GITHUB_RUN_ID" "$(python -m aitools status)")
+            if [ -z "$existing" ]; then gh issue create --title "$title" --body "$body" --label pipeline-alert || gh issue create --title "$title" --body "$body";
+            else gh issue comment "$existing" --body "$body"; fi
+          fi
+
+      - name: Upload site
+        if: steps.batch.outputs.exported == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+
+  deploy:
+    needs: refresh
+    if: needs.refresh.outputs.exported == 'true'
+    runs-on: ubuntu-latest
+    environment: { name: github-pages }
+    steps:
+      - uses: actions/deploy-pages@v4

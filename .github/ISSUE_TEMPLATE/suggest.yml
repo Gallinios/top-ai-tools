@@ -1,0 +1,40 @@
+name: Suggest a project
+description: Propose a public GitHub project for the directory.
+title: "Suggest: OWNER/REPO"
+labels: ["suggestion"]
+body:
+  - type: input
+    id: repo
+    attributes:
+      label: GitHub repository URL
+      placeholder: https://github.com/owner/name
+    validations: { required: true }
+  - type: dropdown
+    id: category
+    attributes:
+      label: Best-fitting category
+      options:
+        - Local models & inference
+        - Agents & automation
+        - Search & retrieval
+        - Coding assistants
+        - Chat & productivity
+        - Image & video
+        - Speech & audio
+        - Model development & evaluation
+    validations: { required: true }
+  - type: textarea
+    id: task
+    attributes:
+      label: What task does it help someone do?
+      description: One or two sentences. We write our own summary, so plain words are fine.
+    validations: { required: true }
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Inclusion rules
+      options:
+        - label: It is runnable software (an app, library, developer tool or infrastructure), not a link list, course, paper-only repo or weights-only repo.
+          required: true
+        - label: I understand that payment or sponsorship has no effect on inclusion or ranking.
+          required: true

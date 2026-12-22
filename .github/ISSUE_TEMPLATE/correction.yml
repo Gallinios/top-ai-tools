@@ -1,0 +1,29 @@
+name: Report a correction
+description: Something on the site is wrong or out of date.
+title: "Correction: OWNER/REPO"
+labels: ["correction"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page or project
+      placeholder: owner/name, or the page address
+    validations: { required: true }
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong?
+      options:
+        - Summary or use case is inaccurate
+        - Wrong category or tags
+        - Setup requirement is wrong or missing
+        - Project should be removed (archived, deleted, not an AI tool)
+        - Star count or other GitHub data looks wrong
+        - Something else
+    validations: { required: true }
+  - type: textarea
+    id: details
+    attributes:
+      label: Details and a source
+      description: Link to the project's own documentation where possible.
+    validations: { required: true }

@@ -1,0 +1,88 @@
+# Site, ranking and discovery settings. Editorial project entries live in reviewed.toml.
+
+[site]
+title_full = "Top 1,000 AI Tools on GitHub"
+subtitle_full = "Ranked by stars among the public AI projects we track. Updated daily."
+cap = 1000             # published list size once the catalog is large enough
+watchlist_size = 100   # private challengers refreshed daily
+page_size = 25
+stale_after_hours = 30
+repo_url = "https://github.com/Gallinios/top-ai-tools"
+contact_email = ""                                      # TODO: set before launch
+maintainer_credit = "Built by Dimitris"
+
+[refresh]
+batch_size = 50          # projects per hourly run
+batch_hours = 22         # hours 00–21 UTC process batches
+retry_hours = 2          # hours 22–23 UTC are reserved for retries
+max_attempts = 4         # per project per cycle
+min_remaining_budget = 100  # stop a batch early when the API budget drops below this
+spacing_seconds = 6      # pause between requests inside a batch (~5 min per hourly run)
+
+[[category]]
+slug = "local-models"
+name = "Local models & inference"
+task = "Run a language model locally"
+guide = """Start with your hardware. On a laptop, choose a runner that downloads quantised models for you and exposes a local API (for example Ollama or llamafile). If you build native software, choose an embeddable engine (llama.cpp). If you serve many users from a GPU server, choose a throughput-oriented server (vLLM or SGLang). Apple-silicon owners should also look at MLX. Check whether each runner supports your operating system and the model format you need before comparing star counts."""
+
+[[category]]
+slug = "agents"
+name = "Agents & automation"
+task = "Coordinate tools in a workflow"
+guide = """Decide first whether you want a visual builder or a code library. Visual platforms (n8n, Dify) suit teams that need integrations and a UI. Libraries suit developers who need full control: choose an explicit, inspectable control flow (LangGraph) when reliability matters, or a lighter SDK when you are prototyping. Check how each project handles retries, human approval and logging before using it on real accounts."""
+
+[[category]]
+slug = "search-retrieval"
+name = "Search & retrieval"
+task = "Answer questions over documents"
+guide = """For a ready-made app over your documents, choose an all-in-one tool (AnythingLLM, RAGFlow, PrivateGPT). For building your own pipeline, pair a framework (LlamaIndex, Haystack) with a vector store. Embedded stores (Chroma, LanceDB) are easiest to start with; server databases (Qdrant, Weaviate, Milvus) scale further. If your documents are scanned or full of tables, prioritise document parsing quality over the vector store."""
+
+[[category]]
+slug = "coding"
+name = "Coding assistants"
+task = "Review or generate code"
+guide = """Choose by where you work: terminal agents (Aider, opencode, Codex CLI), editor extensions (Cline, Continue) or sandboxed platforms that open pull requests (OpenHands). Check which model providers each one supports, whether it can use a local model, and how it asks for approval before changing files or running commands. A repository's licence and its required accounts matter as much as its feature list."""
+
+[[category]]
+slug = "chat"
+name = "Chat & productivity"
+task = "Work with a model through a user interface"
+guide = """For yourself, a desktop client (Jan, Chatbox, Cherry Studio) is the quickest start. For a team, choose a self-hosted web app with user accounts (Open WebUI, LibreChat) and check how it handles sign-in, document upload and model access. Confirm which providers and local runners it connects to, and where conversation history is stored."""
+
+[[category]]
+slug = "image-video"
+name = "Image & video"
+task = "Generate or edit visual media"
+guide = """Beginners should start with a simplified interface (Fooocus), then move to a full web UI or node editor (ComfyUI) for repeatable workflows. Developers adding generation to an app should use a library (Diffusers). Check your GPU memory against each project's stated requirements, and read the licence of the model weights separately from the code licence."""
+
+[[category]]
+slug = "speech-audio"
+name = "Speech & audio"
+task = "Transcribe a recording"
+guide = """For transcription, start from Whisper. Choose whisper.cpp for low-resource or offline machines, faster-whisper for throughput, and WhisperX when you need word timings and speaker labels. For speech synthesis, compare voice quality, language coverage and the licence of the voice model. Only clone voices of people who have agreed to it."""
+
+[[category]]
+slug = "model-dev"
+name = "Model development & evaluation"
+task = "Fine-tune a model or compare outputs"
+guide = """For fine-tuning on one GPU, look at efficiency-focused tools (Unsloth, PEFT) or a configuration-driven runner (Axolotl, LlamaFactory). For multi-GPU training, look at DeepSpeed. For evaluation, use a benchmark harness for academic tasks and a prompt-testing tool (promptfoo) for your own test cases. Add tracing (Langfuse, MLflow) once something is in production."""
+
+# Discovery searches. Each runs against GitHub Search, split by creation date so
+# no query exceeds GitHub's 1,000-result cap. Results go to the review queue,
+# never straight to the site.
+[discovery]
+min_stars = 500
+backfill_start = "2015-01-01"
+recent_days = 3          # daily scan window for new projects
+rotation_days = 7        # revisit each older date range once a week
+queries = [
+  "topic:local-llm", "topic:llm-inference", "topic:llama-cpp",
+  "topic:ai-agents", "topic:agentic-ai", "topic:mcp",
+  "topic:rag", "topic:vector-database", "topic:semantic-search",
+  "topic:ai-coding", "topic:coding-assistant", "topic:code-generation",
+  "topic:llm-ui", "topic:chatgpt", "topic:chatbot",
+  "topic:stable-diffusion", "topic:image-generation", "topic:video-generation",
+  "topic:speech-to-text", "topic:text-to-speech", "topic:speech-recognition",
+  "topic:fine-tuning", "topic:llm-evaluation", "topic:llmops",
+  "local llm in:name,description", "ai agent in:name,description",
+]

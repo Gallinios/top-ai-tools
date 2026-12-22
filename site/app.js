@@ -1,0 +1,441 @@
+/* Top AI Tools on GitHub — static single-page site. Reads one JSON file; never calls GitHub. */
+(function () {
+  "use strict";
+  const L = window.AILib;
+  const GUIDES = window.AIGuides || [];
+  const $app = document.getElementById("app");
+  const nf = new Intl.NumberFormat("en");
+  let DATA = null, REAL = null, DEMO = null, demoMode = false;
+  let byId = new Map(), catBySlug = new Map();
+
+  /* ---------- helpers ---------- */
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmt = (n) => (n === null || n === undefined ? null : nf.format(n));
+  const signed = (n) => (n > 0 ? "+" : n < 0 ? "−" : "±") + nf.format(Math.abs(n));
+  const dateFmt = (iso, withTime) => {
+    if (!iso) return "unavailable";
+    const d = new Date(iso);
+    const opts = withTime
+      ? { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC", timeZoneName: "short" }
+      : { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" };
+    return d.toLocaleString("en-GB", opts);
+  };
+  const ago = (iso) => {
+    if (!iso) return "never";
+    const h = (Date.now() - Date.parse(iso)) / 3.6e6;
+    if (h < 1) return "less than an hour ago";
+    if (h < 48) return `${Math.round(h)} hours ago`;
+    return `${Math.round(h / 24)} days ago`;
+  };
+  const projectHref = (p) => `#/project/${p.id}/${p.name}`;
+  const starBar = (stars) => {
+    if (stars === null || stars === undefined) return "";
+    const max = Math.max(...DATA.projects.map((p) => p.stars || 0));
+    const lo = Math.log10(1000), w = Math.max(0.02, (Math.log10(Math.max(stars, 1000)) - lo) / (Math.log10(max) - lo));
+    return `<span class="bar" aria-hidden="true"><span style="width:${(w * 100).toFixed(1)}%"></span></span>`;
+  };
+
+  /* Aggregate, privacy-preserving events. No search text is ever sent. */
+  function track(event) {
+    const url = window.AITOOLS_ANALYTICS_URL;
+    if (!url) return;
+    const body = JSON.stringify({ e: event, route: location.hash.split("?")[0].split("/").slice(0, 2).join("/") || "#/" });
+    try { navigator.sendBeacon ? navigator.sendBeacon(url, body) : fetch(url, { method: "POST", body, keepalive: true }); } catch (_) {}
+  }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a[data-gh]");
+    if (a) track("github_click");
+  });
+
+  /* ---------- routing ---------- */
+  function parseHash() {
+    const raw = location.hash.replace(/^#/, "") || "/";
+    const [path, qs] = raw.split("?");
+    return { parts: path.split("/").filter(Boolean), qs: qs ? "?" + qs : "" };
+  }
+
+  function go(hash, replace) {
+    if (replace) { history.replaceState(null, "", hash); render(); }
+    else if (location.hash === hash) render();
+    else location.hash = hash;
+  }
+
+  function render() {
+    if (!DATA) return;
+    const { parts, qs } = parseHash();
+    let view;
+    try {
+      if (!parts.length) view = home();
+      else if (parts[0] === "tools") view = list(L.parseState(qs), null);
+      else if (parts[0] === "category" && catBySlug.has(parts[1])) view = list(L.parseState(qs), parts[1]);
+      else if (parts[0] === "project" && byId.has(+parts[1])) view = project(byId.get(+parts[1]));
+      else if (parts[0] === "guides" && parts[1]) view = guide(GUIDES.find((g) => g.slug === parts[1]));
+      else if (parts[0] === "guides") view = guideIndex();
+      else if (parts[0] === "about") view = about();
+      else view = notFound();
+    } catch (err) {
+      console.error(err);
+      view = { title: "Something went wrong", html: `<h1 tabindex="-1">Something went wrong</h1><p>This page could not be shown. <a href="#/">Go to the home page</a>.</p>` };
+    }
+    document.title = view.title === "home" ? DATA.site.title : `${view.title} | ${DATA.site.title}`;
+    $app.innerHTML = banner() + view.html;
+    if (view.after) view.after();
+    setNav(parts[0] || "");
+    const keepFocus = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.keep;
+    if (!keepFocus && !view.keepScroll) {
+      window.scrollTo(0, 0);
+      const h1 = $app.querySelector("h1");
+      if (h1 && render.count++) h1.focus({ preventScroll: true });
+    }
+    track("pageview");
+  }
+  render.count = 0;
+
+  function setNav(section) {
+    document.querySelectorAll(".site-nav a").forEach((a) => {
+      const on = a.dataset.section === section || (section === "category" && a.dataset.section === "tools");
+      a.toggleAttribute("aria-current", on);
+      if (on) a.setAttribute("aria-current", "page");
+    });
+  }
+
+  function banner() {
+    let out = "";
+    if (demoMode) out += `<div class="notice demo" role="status"><strong>Simulated data.</strong> Star history for the past week is generated to demonstrate weekly growth. <button type="button" class="linklike" data-action="demo-off">Return to real data</button></div>`;
+    if (L.isStale(DATA.refresh.last_successful_refresh, DATA.site.stale_after_hours)) {
+      out += `<div class="notice stale" role="status"><strong>Counts may be out of date.</strong> The last successful refresh was ${esc(ago(DATA.refresh.last_successful_refresh))} (${esc(dateFmt(DATA.refresh.last_successful_refresh, true))}). Star counts on GitHub may have changed since.</div>`;
+    }
+    return out;
+  }
+
+  /* ---------- home ---------- */
+  function home() {
+    const active = DATA.projects.filter((p) => !p.archived);
+    const top = L.query(DATA.projects, { ...L.DEFAULTS }, 10).items;
+    const hasGrowth = active.some((p) => p.growth7 !== null && p.growth7 !== undefined);
+    const growers = hasGrowth ? L.query(DATA.projects, { ...L.DEFAULTS, sort: "growth" }, 5).items.filter((p) => p.growth7 !== null) : [];
+    const cats = DATA.categories.map((c) => `
+      <li><a href="#/category/${c.slug}"><span class="cat-name">${esc(c.name)}</span><span class="cat-task">${esc(c.task)}</span><span class="cat-count">${c.count}</span></a></li>`).join("");
+    const growthBlock = hasGrowth
+      ? `<ol class="mini">${growers.map((p) => `<li><a href="${projectHref(p)}">${esc(p.name)}</a><span class="num up">${signed(p.growth7)}</span></li>`).join("")}</ol>
+         <p class="more"><a href="#/tools?sort=growth">All projects by stars gained this week</a></p>`
+      : `<p class="muted">Weekly growth appears once we have seven days of daily snapshots. Snapshots started on ${esc(dateFmt(DATA.refresh.history_started))}, so the first weekly figures are due on ${esc(dateFmt(DATA.refresh.growth_available_from))}.</p>`;
+    return {
+      title: "home",
+      html: `
+      <section class="hero">
+        <h1 tabindex="-1">${esc(DATA.site.title)}</h1>
+        <p class="lede">${esc(DATA.site.subtitle)}</p>
+        <form class="bigsearch" role="search" data-form="home-search">
+          <label for="home-q">Find a tool for a task</label>
+          <div class="bigsearch-row">
+            <input id="home-q" name="q" type="search" autocomplete="off" placeholder="Try “transcribe”, “vector database” or “run llama locally”">
+            <button type="submit">Search</button>
+          </div>
+        </form>
+        <dl class="facts">
+          <div><dt>Projects indexed</dt><dd class="num">${nf.format(active.length)}</dd></div>
+          <div><dt>Last successful refresh</dt><dd>${esc(dateFmt(DATA.refresh.last_successful_refresh, true))}</dd></div>
+        </dl>
+      </section>
+      <section aria-labelledby="h-cats" class="block">
+        <h2 id="h-cats">Browse by task</h2>
+        <ul class="cats">${cats}</ul>
+      </section>
+      <div class="split">
+        <section aria-labelledby="h-top" class="block">
+          <h2 id="h-top">Most starred</h2>
+          ${table(top, { ...L.DEFAULTS }, new Map(top.map((p, i) => [p.id, i + 1])), true)}
+          <p class="more"><a href="#/tools">See all ${nf.format(active.length)} projects</a></p>
+        </section>
+        <aside class="side">
+          <section aria-labelledby="h-grow" class="block">
+            <h2 id="h-grow">Fastest growing this week</h2>
+            ${growthBlock}
+          </section>
+          <section aria-labelledby="h-guides" class="block">
+            <h2 id="h-guides">Guides</h2>
+            <ul class="plain">${GUIDES.map((g) => `<li><a href="#/guides/${g.slug}">${esc(g.title)}</a></li>`).join("")}</ul>
+          </section>
+        </aside>
+      </div>`,
+      after() {
+        $app.querySelector("[data-form=home-search]").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const q = e.target.q.value.trim();
+          go("#/tools" + L.serializeState({ ...L.DEFAULTS, q }));
+        });
+      },
+    };
+  }
+
+  /* ---------- list (All tools and Category) ---------- */
+  function table(items, state, positions, compact) {
+    const growthCol = state.sort === "growth";
+    const rows = items.map((p) => {
+      const pos = positions.get(p.id);
+      const cat = catBySlug.get(p.category);
+      const growth = p.growth7 === null || p.growth7 === undefined
+        ? `<span class="na">Insufficient history</span>`
+        : `<span class="num ${p.growth7 > 0 ? "up" : p.growth7 < 0 ? "down" : ""}">${signed(p.growth7)}</span>`;
+      const stars = p.stars === null || p.stars === undefined ? `<span class="na">Unavailable</span>` : `<span class="num">${fmt(p.stars)}</span>`;
+      return `<tr>
+        <td class="c-pos num">${pos ?? ""}</td>
+        <td class="c-name">
+          <a class="pname" href="${projectHref(p)}">${esc(p.name)}</a>
+          ${p.archived ? `<span class="flag">Archived</span>` : ""}
+          <p class="psum">${esc(p.summary)}</p>
+          ${compact ? "" : `<p class="pmeta">${esc(cat ? cat.name : "")}${p.language ? `<span class="sep" aria-hidden="true"></span>${esc(p.language)}` : ""}</p>`}
+        </td>
+        <td class="c-stars">${stars}${starBar(p.stars)}</td>
+        ${compact ? "" : `<td class="c-growth${growthCol ? " sorted" : ""}">${growth}</td>`}
+        <td class="c-gh"><a class="gh" data-gh href="${esc(p.url)}" rel="noopener" target="_blank" aria-label="Open ${esc(p.name)} on GitHub (opens in a new tab)">GitHub</a></td>
+      </tr>`;
+    }).join("");
+    return `<table class="ledger${compact ? " compact" : ""}">
+      <caption class="sr-only">${compact ? "Most starred projects" : "Projects, sorted as shown in the controls"}</caption>
+      <thead><tr>
+        <th scope="col" class="c-pos"><span class="sr-only">Position</span>#</th>
+        <th scope="col" class="c-name">Project</th>
+        <th scope="col" class="c-stars"${state.sort === "stars" && !compact ? ' aria-sort="' + (state.dir === "asc" ? "ascending" : "descending") + '"' : ""}>Stars</th>
+        ${compact ? "" : `<th scope="col" class="c-growth"${growthCol ? ' aria-sort="' + (state.dir === "asc" ? "ascending" : "descending") + '"' : ""}>7 days</th>`}
+        <th scope="col" class="c-gh"><span class="sr-only">GitHub link</span></th>
+      </tr></thead>
+      <tbody>${rows}</tbody></table>`;
+  }
+
+  function list(state, catSlug) {
+    if (catSlug) state.cat = catSlug;
+    const base = catSlug ? `#/category/${catSlug}` : "#/tools";
+    const omit = catSlug ? ["cat"] : [];
+    const href = (patch) => base + L.serializeState({ ...state, page: 1, ...patch }, omit);
+    const res = L.query(DATA.projects, state, DATA.site.page_size);
+    const cat = catSlug ? catBySlug.get(catSlug) : null;
+    const scope = catSlug ? DATA.projects.filter((p) => p.category === catSlug) : DATA.projects;
+    const langs = L.languages(scope);
+    if (state.q && res.total === 0) track("search_no_results");
+
+    const catOpts = DATA.categories.map((c) => `<option value="${c.slug}"${state.cat === c.slug ? " selected" : ""}>${esc(c.name)}</option>`).join("");
+    const langOpts = langs.map((l) => `<option value="${esc(l.lang)}"${state.lang === l.lang ? " selected" : ""}>${esc(l.lang)} (${l.n})</option>`).join("");
+    const filtered = state.q || state.lang || (!catSlug && state.cat) || state.status !== "active";
+    const sortLabel = state.sort === "growth" ? "stars gained in the last 7 days" : "total stars";
+    const dirLabel = state.dir === "asc" ? (state.sort === "growth" ? "smallest gain first" : "fewest first") : (state.sort === "growth" ? "largest gain first" : "most first");
+    const noGrowthYet = state.sort === "growth" && !res.sorted.some((p) => p.growth7 !== null && p.growth7 !== undefined);
+
+    const head = catSlug
+      ? `<p class="crumbs"><a href="#/tools">All tools</a></p>
+         <h1 tabindex="-1">${esc(cat.name)}</h1>
+         <p class="lede">For when you need to: ${esc(cat.task.toLowerCase())}.</p>
+         <details class="guide-box" open><summary>How to choose</summary><p>${esc(cat.guide)}</p></details>`
+      : `<h1 tabindex="-1">All tools</h1><p class="lede">Every published project, listed once. ${state.status === "active" ? "Archived projects are hidden from rankings; switch the status filter to see them." : ""}</p>`;
+
+    const empty = `<div class="empty" role="status">
+        <p><strong>No projects match these filters.</strong> ${state.q ? `Nothing matched “${esc(state.q)}”${state.cat ? " in this category" : ""}.` : ""} Try fewer words, or clear the filters.</p>
+        <p><a class="btn" href="${base}">Reset filters</a>${catSlug && state.q ? ` <a class="btn quiet" href="#/tools${L.serializeState({ ...L.DEFAULTS, q: state.q })}">Search all categories</a>` : ""}</p>
+      </div>`;
+
+    const pager = res.pages > 1 ? `<nav class="pager" aria-label="Pages">
+        ${res.page > 1 ? `<a href="${base + L.serializeState({ ...state, page: res.page - 1 }, omit)}" rel="prev">Previous</a>` : `<span aria-hidden="true"></span>`}
+        <span>Page ${res.page} of ${res.pages}</span>
+        ${res.page < res.pages ? `<a href="${base + L.serializeState({ ...state, page: res.page + 1 }, omit)}" rel="next">Next</a>` : `<span aria-hidden="true"></span>`}
+      </nav>` : "";
+
+    return {
+      title: catSlug ? cat.name : "All tools",
+      keepScroll: false,
+      html: `${head}
+      <form class="controls" role="search" aria-label="Filter and sort" data-form="controls">
+        <div class="ctl grow"><label for="f-q">Search names, summaries and tags</label><input id="f-q" name="q" type="search" value="${esc(state.q)}" autocomplete="off" data-keep="1"></div>
+        ${catSlug ? "" : `<div class="ctl"><label for="f-cat">Category</label><select id="f-cat" name="cat"><option value="">All categories</option>${catOpts}</select></div>`}
+        <div class="ctl"><label for="f-lang">Language</label><select id="f-lang" name="lang"><option value="">Any language</option>${langOpts}</select></div>
+        <div class="ctl"><label for="f-status">Status</label><select id="f-status" name="status">
+          <option value="active"${state.status === "active" ? " selected" : ""}>Active</option>
+          <option value="archived"${state.status === "archived" ? " selected" : ""}>Archived</option>
+          <option value="all"${state.status === "all" ? " selected" : ""}>All</option></select></div>
+        <fieldset class="ctl sortset"><legend>Rank by</legend>
+          <div class="seg">
+            <a href="${href({ sort: "stars", dir: "desc" })}"${state.sort === "stars" ? ' aria-current="true"' : ""}>Most stars</a>
+            <a href="${href({ sort: "growth", dir: "desc" })}"${state.sort === "growth" ? ' aria-current="true"' : ""}>Stars gained this week</a>
+          </div>
+          <a class="dir" href="${href({ dir: state.dir === "asc" ? "desc" : "asc" })}" aria-label="Reverse order (currently ${dirLabel})">${state.dir === "asc" ? "Ascending" : "Descending"}<span aria-hidden="true">${state.dir === "asc" ? "↑" : "↓"}</span></a>
+        </fieldset>
+        <noscript><button type="submit">Apply</button></noscript>
+      </form>
+      <p class="summary" role="status" aria-live="polite">${res.total ? `Showing ${res.offset + 1}–${res.offset + res.items.length} of ${nf.format(res.total)} projects, ranked by ${sortLabel}, ${dirLabel}.` : ""}
+        ${filtered && res.total ? `<a href="${base}">Reset filters</a>` : ""}</p>
+      ${noGrowthYet ? `<p class="notice info">No project has seven days of history yet, so all are listed as “Insufficient history” in ID order. Weekly figures start on ${esc(dateFmt(DATA.refresh.growth_available_from))}.</p>` : ""}
+      ${res.total ? table(res.items, state, res.positions, false) : empty}
+      ${pager}`,
+      after() {
+        const f = $app.querySelector("[data-form=controls]");
+        const apply = (replace) => {
+          const s = { ...state, page: 1, q: f.q.value.trim(), lang: f.lang.value, status: f.status.value };
+          if (f.cat) s.cat = f.cat.value;
+          go(base + L.serializeState(s, omit), replace);
+        };
+        let t;
+        f.q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { apply(true); refocus(); }, 250); });
+        f.addEventListener("submit", (e) => { e.preventDefault(); apply(false); });
+        f.querySelectorAll("select").forEach((s) => s.addEventListener("change", () => apply(false)));
+        function refocus() {
+          const i = $app.querySelector("#f-q");
+          if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+        }
+      },
+    };
+  }
+
+  /* ---------- project ---------- */
+  function project(p) {
+    const cat = catBySlug.get(p.category);
+    const similar = p.similar.map((id) => byId.get(id)).filter(Boolean);
+    const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+    const na = `<span class="na">Unavailable</span>`;
+    const growth = p.growth7 === null || p.growth7 === undefined ? `<span class="na">Insufficient history</span>` : `<span class="num">${signed(p.growth7)}</span>`;
+    const lic = !p.license ? "License unknown" : p.license === "NOASSERTION" ? "Other or custom (check the repository)" : esc(p.license);
+    return {
+      title: p.name,
+      html: `
+      <p class="crumbs"><a href="#/category/${p.category}">${esc(cat.name)}</a></p>
+      <article class="project">
+        <header>
+          <h1 tabindex="-1" class="pname-xl">${esc(p.name)}</h1>
+          ${p.archived ? `<p class="notice warn"><strong>Archived on GitHub.</strong> The owners have marked this repository read-only. It is excluded from the rankings and kept here for reference.</p>` : ""}
+          ${p.unavailable ? `<p class="notice warn"><strong>Currently unavailable on GitHub.</strong> We could not reach this repository at the last check. Figures below are from the last successful check.</p>` : ""}
+          <p class="lede">${esc(p.summary)}</p>
+          <a class="btn primary" data-gh href="${esc(p.url)}" rel="noopener" target="_blank">Open ${esc(p.name)} on GitHub<span class="sr-only"> (opens in a new tab)</span></a>
+        </header>
+        <div class="project-body">
+          <section class="usecase">
+            <h2>Use it to</h2>
+            <p>${esc(p.use_case)}</p>
+            ${p.setup ? `<h2>Before you start</h2><p>${esc(p.setup)}</p>` : ""}
+            ${p.fork ? `<p class="muted">This is a fork with substantial changes of its own, so it is listed separately.</p>` : ""}
+            <h2>Tags</h2>
+            <ul class="tags">${p.tags.map((t) => `<li><a href="#/tools${L.serializeState({ ...L.DEFAULTS, q: t })}">${esc(t)}</a></li>`).join("")}</ul>
+          </section>
+          <section class="metrics" aria-labelledby="h-metrics">
+            <h2 id="h-metrics">On GitHub</h2>
+            <dl class="kv">
+              ${row("Stars", p.stars === null ? na : `<span class="num big">${fmt(p.stars)}</span>${starBar(p.stars)}`)}
+              ${row("Stars gained, last 7 days", growth)}
+              ${row("Rank by stars", p.rank ? `<span class="num">${p.rank}</span> of ${DATA.projects.filter((x) => x.rank).length}` : `<span class="na">Not ranked${p.archived ? " (archived)" : ""}</span>`)}
+              ${row("Primary language", p.language ? esc(p.language) : na)}
+              ${row("Reported license", lic)}
+              ${row("Last code push", esc(dateFmt(p.pushed_at)))}
+              ${row("Last checked", esc(dateFmt(p.checked_at, true)))}
+            </dl>
+            <p class="fine">Figures come from the GitHub REST API. The license is what GitHub detects; public visibility alone does not make code open source.</p>
+          </section>
+        </div>
+        ${similar.length ? `<section class="block" aria-labelledby="h-sim"><h2 id="h-sim">Similar tools</h2>
+          <ul class="similar">${similar.map((s) => `<li><a href="${projectHref(s)}">${esc(s.name)}</a><span>${esc(s.summary)}</span></li>`).join("")}</ul></section>` : ""}
+        <p class="fine">Something wrong here? <a href="${esc(DATA.site.repo_url)}/issues/new?template=correction.yml&title=${encodeURIComponent("Correction: " + p.name)}" rel="noopener" target="_blank">Suggest a correction</a>.</p>
+      </article>`,
+    };
+  }
+
+  /* ---------- guides ---------- */
+  function guideIndex() {
+    return { title: "Guides", html: `<h1 tabindex="-1">Guides</h1><p class="lede">Original comparisons that help you choose between tools for a specific task.</p>
+      <ul class="similar">${GUIDES.map((g) => `<li><a href="#/guides/${g.slug}">${esc(g.title)}</a><span>Updated ${esc(dateFmt(g.updated))}</span></li>`).join("")}</ul>` };
+  }
+
+  function guide(g) {
+    if (!g) return notFound();
+    track("guide_view");
+    const ps = g.projects.map((id) => byId.get(id)).filter(Boolean);
+    return {
+      title: g.title,
+      html: `<p class="crumbs"><a href="#/guides">Guides</a></p>
+      <article class="guide">
+        <h1 tabindex="-1">${esc(g.title)}</h1>
+        <p class="muted">Updated ${esc(dateFmt(g.updated))}. Each section separates what the project documents from what we have tested ourselves.</p>
+        ${g.intro}
+        <h2>The three projects compared</h2>
+        <ul class="similar">${ps.map((p) => `<li><a href="${projectHref(p)}">${esc(p.name)}</a><span>${fmt(p.stars) ?? "Unavailable"} stars. ${esc(p.summary)}</span></li>`).join("")}</ul>
+        ${g.sections.map((s) => `<h2>${esc(s.h)}</h2>${s.html}`).join("")}
+        <p><a href="#/category/${g.category}">See every project in ${esc(catBySlug.get(g.category).name)}</a></p>
+      </article>`,
+    };
+  }
+
+  /* ---------- about ---------- */
+  function about() {
+    const r = DATA.refresh;
+    const issue = `${esc(DATA.site.repo_url)}/issues/new/choose`;
+    return {
+      title: "About and corrections",
+      html: `<article class="guide">
+      <h1 tabindex="-1">About this directory</h1>
+      <p class="lede">A reviewed list of public GitHub projects you can run or integrate to do an AI task or build an AI application.</p>
+      <h2>What gets in</h2>
+      <p>Applications, libraries, developer tools and infrastructure that someone can actually run. Each project is read by a person, given one primary category and a summary written for this site, and only then published. We leave out link lists, courses, paper-only repositories, model weights on their own, empty demos and duplicate forks. A fork with substantial changes of its own is reviewed separately. When we exclude a project we record why, so a later import cannot quietly add it back.</p>
+      <p>Public on GitHub does not mean open source. We show the license GitHub detects, and “License unknown” when there is none.</p>
+      <h2>How ranking works</h2>
+      <p>The default order is total GitHub stars. The second view ranks by stars gained in the last seven days: today's count minus the count exactly seven calendar days earlier. Losses are shown as negative numbers. A project without both data points shows “Insufficient history” and is listed after all ranked projects. Ties are broken by GitHub's repository ID, oldest first, so the order is stable.</p>
+      <p>Once the catalog passes 1,000 reviewed projects, the site lists the 1,000 with the most stars, with no quota per category. Membership is rebuilt daily after a complete refresh. If a refresh is incomplete, yesterday's list stays in place. Weekly growth reorders that list; it does not decide who is in it. This favours established projects. A separate “Rising projects” section may follow.</p>
+      <p>Archived repositories stay listed for reference but are left out of the rankings. Repositories that become private or are deleted are removed once a second check confirms it. We do not rank by “most accessed”, because GitHub only shares traffic data with a repository's own maintainers.</p>
+      <h2>How often data updates</h2>
+      <p>A scheduled job refreshes projects in hourly batches through the GitHub REST API and stores one snapshot per project per day (UTC). Your visit reads our stored copy, so the site works even when GitHub is down. If data is more than ${DATA.site.stale_after_hours} hours old, a warning appears at the top of every page.</p>
+      <dl class="kv narrow">
+        <div><dt>Last successful refresh</dt><dd>${esc(dateFmt(r.last_successful_refresh, true))}</dd></div>
+        <div><dt>Ranking rebuilt</dt><dd>${esc(dateFmt(r.last_ranking, true))}</dd></div>
+        <div><dt>Lowest star count on the list</dt><dd>${r.cutoff_stars === null ? "unavailable" : nf.format(r.cutoff_stars)}</dd></div>
+        <div><dt>History collected since</dt><dd>${esc(dateFmt(r.history_started))} (${r.history_days} day${r.history_days === 1 ? "" : "s"})</dd></div>
+      </dl>
+      <h2>Known gaps</h2>
+      <ul>
+        <li>${DATA.site.beta ? `This is a public beta with ${DATA.projects.filter((p) => p.rank).length} ranked projects. Many well-known tools are not reviewed yet.` : "Only reviewed projects are listed, so very new tools can take a week to appear."}</li>
+        <li>Stars measure attention, not quality, safety or maintenance.</li>
+        <li>GitHub Search returns at most 1,000 results per query, so discovery may miss projects in very crowded topics. We log those searches and narrow them.</li>
+        <li>Setup notes repeat what each project documents. Hands-on tests are labelled separately in the guides.</li>
+      </ul>
+      <h2>Suggest a project or a correction</h2>
+      <p>Open a GitHub issue using our <a href="${issue}" rel="noopener" target="_blank">suggestion and correction templates</a>. We review submissions weekly. Payment never affects inclusion or ranking.</p>
+      <h2>Contact</h2>
+      <p>${DATA.site.contact_email ? `Email <a href="mailto:${esc(DATA.site.contact_email)}">${esc(DATA.site.contact_email)}</a>, or open an issue.` : `Open an issue on the <a href="${esc(DATA.site.repo_url)}" rel="noopener" target="_blank">project repository</a>.`}</p>
+      <h2>Privacy</h2>
+      <p>No accounts, no cookies and no advertising. We count page views, searches that return no results, guide reads and clicks through to GitHub as anonymous totals. We never store what you type into search. If we later test advertising, this section will be updated before any ad appears, and visitors in the EEA, UK and Switzerland will be asked for consent through a certified consent platform before personalised ads are shown.</p>
+      <h2>Credits</h2>
+      <p>${esc(DATA.site.credit)}. Project data from the GitHub REST API. Summaries are written for this site.</p>
+      </article>`,
+    };
+  }
+
+  function notFound() {
+    return { title: "Page not found", html: `<h1 tabindex="-1">Page not found</h1><p>This address does not match a page or a published project. The project may have been removed after a correction.</p><p><a class="btn" href="#/tools">Browse all tools</a></p>` };
+  }
+
+  /* ---------- boot ---------- */
+  function use(data) {
+    DATA = data;
+    byId = new Map(DATA.projects.map((p) => [p.id, p]));
+    catBySlug = new Map(DATA.categories.map((c) => [c.slug, c]));
+    render();
+  }
+
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-action]");
+    if (!b) return;
+    if (b.dataset.action === "demo-on" && DEMO) { demoMode = true; use(DEMO); }
+    if (b.dataset.action === "demo-off") { demoMode = false; use(REAL); }
+  });
+
+  window.addEventListener("hashchange", render);
+
+  async function load() {
+    try {
+      REAL = window.AITOOLS_DATA || (await (await fetch("data/catalog.json", { cache: "no-cache" })).json());
+      DEMO = window.AITOOLS_DEMO_DATA || null;
+      if (!DEMO) { try { DEMO = await (await fetch("data/demo.json")).json(); } catch (_) {} }
+      const demoBtn = document.querySelector("[data-action=demo-on]");
+      if (demoBtn && !DEMO) demoBtn.hidden = true;
+      demoMode = /[?&]demo=1/.test(location.search) && !!DEMO;
+      use(demoMode ? DEMO : REAL);
+    } catch (err) {
+      $app.innerHTML = `<h1>Directory data could not be loaded</h1><p>Reload the page. If this keeps happening, the data file is missing from the deployment.</p>`;
+    }
+  }
+  load();
+})();

@@ -1,0 +1,7 @@
+.env
+data/aitools.db
+data/aitools.db-*
+dist/
+__pycache__/
+*.pyc
+.DS_Store

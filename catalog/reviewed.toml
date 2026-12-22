@@ -1,0 +1,958 @@
+# Editorial review file — the source of truth for what is published.
+#
+# * Entries are keyed by GitHub repository ID, so renames keep their history.
+#   `repo` is only a human-readable hint; the pipeline overwrites the displayed
+#   name with the current owner/name from GitHub.
+# * Everything here is editorial. API fields (stars, language, license,
+#   pushed_at, archived) live in the database and are never typed by hand.
+# * `setup` holds a constraint that is stated in the project's own docs.
+#   Leave it out rather than guess.
+# * To exclude a project, add it to [[exclusion]] with a reason. Imports never
+#   re-add an excluded ID.
+
+[meta]
+reviewed_by = "Directory maintainer"
+last_review = "2026-12-21"
+
+# ───────────────────────── Local models & inference ─────────────────────────
+
+[[project]]
+id = 658928958
+repo = "ollama/ollama"
+category = "local-models"
+tags = ["local", "cli", "desktop-app", "api", "apple-silicon"]
+summary = "A model runner that downloads open-weight language models by name and serves them on your machine through a CLI and a local HTTP API."
+use_case = "Pull a small model on a laptop and point an editor plugin or script at its local endpoint, with no cloud account."
+setup = "Installers for macOS, Windows and Linux. Larger models need more RAM or VRAM."
+
+[[project]]
+id = 612354784
+repo = "ggml-org/llama.cpp"
+category = "local-models"
+tags = ["local", "cli", "server", "library", "apple-silicon"]
+summary = "A C/C++ inference engine for quantised language models (GGUF format) that runs on CPUs and a wide range of GPUs."
+use_case = "Run a quantised model on modest hardware, or embed inference in your own native application."
+setup = "Build from source or use the released binaries. Models must be in GGUF format."
+
+[[project]]
+id = 599547518
+repo = "vllm-project/vllm"
+category = "local-models"
+tags = ["server", "gpu", "api", "library"]
+summary = "A high-throughput serving engine that batches many requests efficiently and exposes an OpenAI-compatible API."
+use_case = "Serve an open-weight model to a team or an application from your own GPU server."
+setup = "Aimed at Linux servers with a supported GPU."
+
+[[project]]
+id = 619959033
+repo = "nomic-ai/gpt4all"
+category = "local-models"
+tags = ["local", "desktop-app", "privacy"]
+summary = "A desktop application for chatting with local models, including over your own documents, without sending data to a server."
+use_case = "Give a non-technical colleague a private, offline chat assistant on an ordinary laptop."
+
+[[project]]
+id = 615869301
+repo = "mudler/LocalAI"
+category = "local-models"
+tags = ["local", "server", "api", "self-hosted"]
+summary = "A self-hosted server that mimics popular cloud AI APIs and routes requests to local backends for text, images and audio."
+use_case = "Swap a cloud API base URL for a self-hosted one without rewriting your application."
+setup = "Usually run as a container image."
+
+[[project]]
+id = 819554665
+repo = "exo-explore/exo"
+category = "local-models"
+tags = ["local", "distributed", "apple-silicon"]
+summary = "Splits one large model across several of your own devices on a local network so they act as a single inference cluster."
+use_case = "Run a model too large for one machine by pooling a few laptops or Macs."
+
+[[project]]
+id = 740303686
+repo = "sgl-project/sglang"
+category = "local-models"
+tags = ["server", "gpu", "api"]
+summary = "A fast serving framework for language and multimodal models, with a runtime focused on caching and structured generation."
+use_case = "Serve models with heavy prompt reuse, such as agents or structured-output pipelines, at high throughput."
+setup = "Aimed at Linux servers with a supported GPU."
+
+[[project]]
+id = 724854743
+repo = "ml-explore/mlx"
+category = "local-models"
+tags = ["library", "apple-silicon", "training"]
+summary = "An array framework from Apple's machine-learning research team, designed for the unified memory of Apple silicon."
+use_case = "Run or fine-tune models efficiently on a Mac with an M-series chip."
+setup = "Requires Apple silicon (M-series) for GPU acceleration."
+
+[[project]]
+id = 634081686
+repo = "mlc-ai/mlc-llm"
+category = "local-models"
+tags = ["library", "mobile", "browser", "compiler"]
+summary = "Compiles language models for native deployment on phones, browsers and desktop GPUs through one toolchain."
+use_case = "Ship an on-device model inside an iOS, Android or WebGPU application."
+
+[[project]]
+id = 679366051
+repo = "NVIDIA/TensorRT-LLM"
+category = "local-models"
+tags = ["library", "gpu", "server"]
+summary = "NVIDIA's toolkit for building optimised inference engines for language models on its GPUs."
+use_case = "Squeeze the most throughput and lowest latency out of a production NVIDIA GPU deployment."
+setup = "Requires NVIDIA GPUs."
+
+[[project]]
+id = 547806116
+repo = "huggingface/text-generation-inference"
+category = "local-models"
+tags = ["server", "gpu", "api"]
+summary = "Hugging Face's production server for text-generation models, with batching, streaming and metrics."
+use_case = "Existing deployments that serve open models behind an HTTP endpoint. Check the repository for its successor before starting new work."
+
+[[project]]
+id = 689773665
+repo = "mozilla-ai/llamafile"
+category = "local-models"
+tags = ["local", "cli", "portable"]
+summary = "Packages a model and its runtime into a single executable file that runs on most operating systems without installation."
+use_case = "Hand someone one file that starts a local model and chat page when double-clicked."
+
+[[project]]
+id = 614637892
+repo = "LostRuins/koboldcpp"
+category = "local-models"
+tags = ["local", "web-ui", "creative-writing"]
+summary = "A single-binary build on top of llama.cpp with its own web interface, aimed at interactive fiction and role-play."
+use_case = "Run a local storytelling or role-play model with one download and a browser tab."
+setup = "A fork of llama.cpp that adds substantial features of its own. Reviewed separately under the directory's fork rule."
+
+# ───────────────────────────── Agents & automation ─────────────────────────────
+
+[[project]]
+id = 193215554
+repo = "n8n-io/n8n"
+category = "agents"
+tags = ["workflow", "no-code", "self-hosted", "integrations"]
+summary = "A visual workflow automation platform with hundreds of integrations and built-in nodes for calling language models and agents."
+use_case = "Build an automation that reads new support emails, classifies them with a model and files tickets."
+setup = "Self-hosting is free under the project's fair-code licence. Check the terms for commercial use."
+
+[[project]]
+id = 614765452
+repo = "Significant-Gravitas/AutoGPT"
+category = "agents"
+tags = ["agents", "platform", "self-hosted"]
+summary = "One of the original autonomous-agent projects, now a platform for building, deploying and running continuous agents."
+use_case = "Prototype an agent that runs on a schedule and chains several tools together."
+
+[[project]]
+id = 626805178
+repo = "langgenius/dify"
+category = "agents"
+tags = ["platform", "no-code", "rag", "workflow", "self-hosted"]
+summary = "A platform for building model-powered applications, combining visual workflows, retrieval over documents and agent tools."
+use_case = "Let a product team assemble and publish an internal assistant without writing a backend."
+setup = "Usually deployed with Docker Compose."
+
+[[project]]
+id = 552661142
+repo = "langchain-ai/langchain"
+category = "agents"
+tags = ["library", "framework", "integrations"]
+summary = "A framework of composable building blocks and integrations for connecting language models to tools, data and memory."
+use_case = "Wire a model to your database, APIs and document store in a Python or JavaScript application."
+
+[[project]]
+id = 881458615
+repo = "browser-use/browser-use"
+category = "agents"
+tags = ["browser", "library", "automation"]
+summary = "A library that lets an AI agent operate a real web browser: reading pages, clicking and filling in forms."
+use_case = "Automate a multi-step task on a website that has no API."
+
+[[project]]
+id = 890668799
+repo = "modelcontextprotocol/servers"
+category = "agents"
+tags = ["mcp", "integrations", "reference"]
+summary = "Reference server implementations for the Model Context Protocol, which gives AI assistants a standard way to reach files, APIs and data."
+use_case = "Give an MCP-compatible assistant read access to a folder or a Git repository using a maintained example server."
+
+[[project]]
+id = 710601088
+repo = "crewAIInc/crewAI"
+category = "agents"
+tags = ["library", "multi-agent", "framework"]
+summary = "A Python framework for organising several role-based agents that collaborate on a task."
+use_case = "Split a research report into researcher, writer and reviewer agents that pass work between them."
+
+[[project]]
+id = 680120071
+repo = "microsoft/autogen"
+category = "agents"
+tags = ["library", "multi-agent", "framework"]
+summary = "Microsoft's framework for multi-agent conversations, in which agents message each other and call tools to complete tasks."
+use_case = "Study or maintain an existing multi-agent prototype built on AutoGen."
+
+[[project]]
+id = 621803253
+repo = "FlowiseAI/Flowise"
+category = "agents"
+tags = ["no-code", "workflow", "visual-builder"]
+summary = "A drag-and-drop builder for model-powered flows and agents."
+use_case = "Maintain an existing visual chatbot flow. Check the repository for current status before adopting it."
+
+[[project]]
+id = 676672661
+repo = "langchain-ai/langgraph"
+category = "agents"
+tags = ["library", "framework", "stateful"]
+summary = "A library for building agents as explicit graphs of steps, with persistent state, retries and human approval points."
+use_case = "Build an agent whose control flow you must be able to inspect, pause and resume."
+
+[[project]]
+id = 488641606
+repo = "agno-agi/agno"
+category = "agents"
+tags = ["library", "framework", "multi-agent"]
+summary = "A Python framework and runtime for building agents and multi-agent systems with memory, knowledge and tools."
+use_case = "Stand up an agent service with built-in memory and a small API in Python."
+
+[[project]]
+id = 946380199
+repo = "openai/openai-agents-python"
+category = "agents"
+tags = ["library", "framework", "tracing"]
+summary = "A lightweight Python SDK for agents with handoffs between agents, guardrails and built-in tracing."
+use_case = "Build a triage agent that hands conversations to specialist agents and logs every step."
+
+[[project]]
+id = 898968194
+repo = "huggingface/smolagents"
+category = "agents"
+tags = ["library", "framework", "code-agents"]
+summary = "A small Hugging Face library for agents that act by writing and running short Python snippets."
+use_case = "Experiment with code-writing agents using any model, local or hosted, in a few lines."
+
+[[project]]
+id = 607289185
+repo = "microsoft/semantic-kernel"
+category = "agents"
+tags = ["library", "sdk", "enterprise", "dotnet"]
+summary = "An SDK for adding AI functions, plugins and agents to existing C#, Python and Java applications."
+use_case = "Add a model-backed feature to an established .NET codebase."
+
+# ───────────────────────────── Search & retrieval ─────────────────────────────
+
+[[project]]
+id = 730534580
+repo = "infiniflow/ragflow"
+category = "search-retrieval"
+tags = ["rag", "self-hosted", "document-parsing"]
+summary = "A retrieval-augmented generation engine that focuses on parsing complex documents, such as PDFs with tables, before answering questions over them."
+use_case = "Answer questions over a pile of scanned contracts or technical manuals with cited passages."
+setup = "Deployed with Docker. The documentation lists minimum CPU, RAM and disk requirements."
+
+[[project]]
+id = 649170660
+repo = "Mintplex-Labs/anything-llm"
+category = "search-retrieval"
+tags = ["rag", "desktop-app", "self-hosted", "privacy"]
+summary = "An all-in-one desktop and server application for chatting with your documents using local or hosted models."
+use_case = "Set up a private assistant over a team folder of PDFs and notes in an afternoon."
+
+[[project]]
+id = 635240594
+repo = "zylon-ai/private-gpt"
+category = "search-retrieval"
+tags = ["rag", "privacy", "api", "self-hosted"]
+summary = "A private question-answering service over your documents that can run entirely offline."
+use_case = "Query sensitive internal documents without any data leaving your network."
+
+[[project]]
+id = 560704231
+repo = "run-llama/llama_index"
+category = "search-retrieval"
+tags = ["rag", "library", "framework"]
+summary = "A data framework for loading, indexing and querying your own data with language models."
+use_case = "Build a retrieval pipeline over a company wiki in Python with pluggable loaders and vector stores."
+
+[[project]]
+id = 208728772
+repo = "milvus-io/milvus"
+category = "search-retrieval"
+tags = ["vector-db", "distributed", "self-hosted"]
+summary = "A distributed vector database built for similarity search over very large collections of embeddings."
+use_case = "Store and search hundreds of millions of embeddings behind a production search feature."
+
+[[project]]
+id = 81227005
+repo = "facebookresearch/faiss"
+category = "search-retrieval"
+tags = ["library", "vector-search", "gpu"]
+summary = "A library from Meta for efficient similarity search and clustering of dense vectors, with optional GPU support."
+use_case = "Add fast nearest-neighbour search to a Python or C++ application without running a database."
+
+[[project]]
+id = 778431525
+repo = "microsoft/graphrag"
+category = "search-retrieval"
+tags = ["rag", "knowledge-graph", "library"]
+summary = "Builds a knowledge graph from your documents and uses it to answer questions that span the whole collection."
+use_case = "Ask big-picture questions such as 'what are the main themes?' across thousands of reports."
+setup = "Indexing makes many model calls, so estimate API costs on a small sample first."
+
+[[project]]
+id = 268163609
+repo = "qdrant/qdrant"
+category = "search-retrieval"
+tags = ["vector-db", "self-hosted", "rust"]
+summary = "A vector database written in Rust, with filtering on payload fields and hybrid search."
+use_case = "Run semantic search that also filters by metadata such as date, owner or language."
+
+[[project]]
+id = 776854298
+repo = "stanford-oval/storm"
+category = "search-retrieval"
+tags = ["research", "web-search", "writing"]
+summary = "A research system that searches the web, organises what it finds and drafts a long, cited, Wikipedia-style article."
+use_case = "Produce a first-draft literature overview on an unfamiliar topic, with sources to check."
+
+[[project]]
+id = 546206616
+repo = "chroma-core/chroma"
+category = "search-retrieval"
+tags = ["vector-db", "embedded", "library"]
+summary = "An open-source embedding database that runs embedded in your application or as a server."
+use_case = "Add document memory to a prototype with a few lines of Python and no infrastructure."
+
+[[project]]
+id = 221654678
+repo = "deepset-ai/haystack"
+category = "search-retrieval"
+tags = ["rag", "library", "framework", "pipelines"]
+summary = "A framework for building production search and question-answering pipelines from interchangeable components."
+use_case = "Assemble a retrieval pipeline with a re-ranker and swap components without rewriting it."
+
+[[project]]
+id = 55072677
+repo = "weaviate/weaviate"
+category = "search-retrieval"
+tags = ["vector-db", "hybrid-search", "self-hosted"]
+summary = "A vector database that combines semantic and keyword search and can create embeddings for you through modules."
+use_case = "Run hybrid keyword-plus-meaning search over a product catalogue."
+
+[[project]]
+id = 607441698
+repo = "lancedb/lancedb"
+category = "search-retrieval"
+tags = ["vector-db", "embedded", "multimodal"]
+summary = "An embedded, serverless vector database built on the Lance columnar format, suited to multimodal data."
+use_case = "Search images and text embeddings stored as files on local disk or object storage."
+
+[[project]]
+id = 784181462
+repo = "ItzCrazyKns/Vane"
+category = "search-retrieval"
+tags = ["web-search", "self-hosted", "answer-engine"]
+summary = "A self-hosted AI answer engine (formerly Perplexica) that searches the web and replies with cited sources."
+use_case = "Run a private, Perplexity-style search assistant backed by your choice of model."
+
+# ───────────────────────────── Coding assistants ─────────────────────────────
+
+[[project]]
+id = 975734319
+repo = "anomalyco/opencode"
+category = "coding"
+tags = ["terminal", "agent", "multi-provider"]
+summary = "An open-source coding agent for the terminal that works with many model providers."
+use_case = "Ask an agent to make a change across a repository from your terminal using the model you prefer."
+
+[[project]]
+id = 937253475
+repo = "anthropics/claude-code"
+category = "coding"
+tags = ["terminal", "agent"]
+summary = "The public repository for Anthropic's agentic coding tool for the terminal, used for issues, plugins and examples."
+use_case = "Report issues, find plugin examples or follow changes to the Claude Code command-line tool."
+setup = "Requires an Anthropic account. GitHub reports no licence for this repository, so check its terms."
+
+[[project]]
+id = 965415649
+repo = "openai/codex"
+category = "coding"
+tags = ["terminal", "agent"]
+summary = "OpenAI's lightweight coding agent that runs in your terminal, reading and editing files in your project."
+use_case = "Delegate a refactor or a failing-test fix to an agent working in a local checkout."
+setup = "Requires an OpenAI account or API key."
+
+[[project]]
+id = 968197216
+repo = "google-gemini/gemini-cli"
+category = "coding"
+tags = ["terminal", "agent"]
+summary = "Google's open-source agent that brings Gemini models into the terminal for coding and general tasks."
+use_case = "Explore an unfamiliar codebase by asking questions from the command line."
+setup = "Requires a Google account or Gemini API key."
+
+[[project]]
+id = 771302083
+repo = "OpenHands/OpenHands"
+category = "coding"
+tags = ["agent", "web-ui", "sandbox"]
+summary = "A platform for software-development agents that write code, run commands and browse inside a sandbox."
+use_case = "Give an agent an issue and let it attempt a pull request in an isolated environment."
+setup = "Uses Docker for the sandbox."
+
+[[project]]
+id = 824874689
+repo = "cline/cline"
+category = "coding"
+tags = ["ide-extension", "agent", "multi-provider"]
+summary = "A VS Code extension that acts as a coding agent: it plans, edits files and runs commands, asking for approval at each step."
+use_case = "Work with an agent inside your editor while reviewing every file change before it lands."
+
+[[project]]
+id = 638629097
+repo = "Aider-AI/aider"
+category = "coding"
+tags = ["terminal", "pair-programming", "git", "multi-provider"]
+summary = "A terminal pair-programmer that edits files in your Git repository and commits each change with a message."
+use_case = "Make small, reviewable, auto-committed changes with the model of your choice."
+
+[[project]]
+id = 644686905
+repo = "continuedev/continue"
+category = "coding"
+tags = ["ide-extension", "cli", "multi-provider"]
+summary = "Open-source coding assistance for VS Code, JetBrains and the command line, with configurable models and checks."
+use_case = "Use a local or self-hosted model for chat and autocomplete inside your IDE."
+
+[[project]]
+id = 614764248
+repo = "TabbyML/tabby"
+category = "coding"
+tags = ["self-hosted", "autocomplete", "server"]
+summary = "A self-hosted code-completion server, an alternative to cloud autocomplete services."
+use_case = "Existing self-hosted autocomplete deployments. Check the repository for current status before adopting it."
+
+[[project]]
+id = 679237742
+repo = "Pythagora-io/gpt-pilot"
+category = "coding"
+tags = ["agent", "app-generation"]
+summary = "An agent that builds an application step by step from a description, asking a developer to review along the way."
+use_case = "Scaffold a small web application with an agent that explains each step."
+
+[[project]]
+id = 1008713177
+repo = "QwenLM/qwen-code"
+category = "coding"
+tags = ["terminal", "agent"]
+summary = "A terminal coding agent tuned for Alibaba's Qwen coder models."
+use_case = "Run a terminal coding agent backed by Qwen models, including self-hosted ones."
+
+[[project]]
+id = 881506708
+repo = "RooCodeInc/Roo-Code"
+category = "coding"
+tags = ["ide-extension", "agent"]
+summary = "A VS Code coding agent with switchable modes for architecting, coding and debugging."
+use_case = "Existing users of the extension. Check the repository for current status before adopting it."
+
+[[project]]
+id = 780737106
+repo = "SWE-agent/SWE-agent"
+category = "coding"
+tags = ["agent", "research", "benchmark"]
+summary = "A research agent from Princeton and Stanford that takes a GitHub issue and tries to fix it automatically."
+use_case = "Benchmark or study automated issue-fixing on your own repositories."
+setup = "Uses Docker to run code safely."
+
+[[project]]
+id = 846698999
+repo = "aaif-goose/goose"
+category = "coding"
+tags = ["agent", "desktop-app", "cli", "mcp"]
+summary = "An extensible on-machine agent, originally from Block, that can install, run, edit and test code using MCP extensions."
+use_case = "Automate an engineering chore such as a dependency migration from a desktop app or the CLI."
+
+# ───────────────────────────── Chat & productivity ─────────────────────────────
+
+[[project]]
+id = 701547123
+repo = "open-webui/open-webui"
+category = "chat"
+tags = ["web-ui", "self-hosted", "multi-provider", "rag"]
+summary = "A self-hosted chat interface for local and hosted models, with user accounts, document chat and plugins."
+use_case = "Give your team a private chat interface in front of a local model server."
+setup = "Usually run with Docker. Check the licence for branding conditions."
+
+[[project]]
+id = 612344730
+repo = "ChatGPTNextWeb/NextChat"
+category = "chat"
+tags = ["web-ui", "desktop-app", "multi-provider"]
+summary = "A lightweight, cross-platform chat client that you can deploy yourself and connect to several model providers."
+use_case = "Host a personal chat page that uses your own API keys."
+
+[[project]]
+id = 643445235
+repo = "lobehub/lobehub"
+category = "chat"
+tags = ["web-ui", "multi-provider", "agents", "plugins"]
+summary = "A polished chat and agent workspace (formerly Lobe Chat) that supports many providers, plugins and knowledge bases."
+use_case = "Run a feature-rich, multi-provider chat workspace for yourself or a small team."
+
+[[project]]
+id = 805155266
+repo = "CherryHQ/cherry-studio"
+category = "chat"
+tags = ["desktop-app", "multi-provider"]
+summary = "A desktop client for talking to many model providers and local models from one window."
+use_case = "Compare answers from several models side by side on your desktop."
+
+[[project]]
+id = 679506386
+repo = "janhq/jan"
+category = "chat"
+tags = ["desktop-app", "local", "privacy"]
+summary = "An offline-first desktop chat application that downloads and runs open models locally."
+use_case = "Chat with a model on a laptop with no internet connection."
+
+[[project]]
+id = 610260322
+repo = "chatboxai/chatbox"
+category = "chat"
+tags = ["desktop-app", "mobile", "multi-provider"]
+summary = "A desktop and mobile client for chatting with hosted and local models using your own keys."
+use_case = "Keep chat history local while using the model providers you already pay for."
+
+[[project]]
+id = 396569538
+repo = "khoj-ai/khoj"
+category = "chat"
+tags = ["assistant", "self-hosted", "rag"]
+summary = "A personal AI assistant that answers from your notes and the web and can run self-hosted."
+use_case = "Search and chat across your Obsidian or Markdown notes with citations."
+
+[[project]]
+id = 612640604
+repo = "mckaywrigley/chatbot-ui"
+category = "chat"
+tags = ["web-ui", "template"]
+summary = "An open-source chat interface template for model APIs, popular as a starting point for custom chat apps."
+use_case = "Fork a clean chat UI as the base for your own product prototype."
+
+[[project]]
+id = 603085008
+repo = "huggingface/chat-ui"
+category = "chat"
+tags = ["web-ui", "self-hosted"]
+summary = "The open-source code behind Hugging Face's chat interface, deployable against your own model endpoints."
+use_case = "Put a familiar chat front end on a model you serve yourself."
+
+[[project]]
+id = 600596928
+repo = "LibreChat-AI/LibreChat"
+category = "chat"
+tags = ["web-ui", "self-hosted", "multi-provider", "agents"]
+summary = "A self-hosted chat platform with multi-user accounts, many providers, agents and conversation search."
+use_case = "Offer a company-wide chat portal with single sign-on and per-user history."
+
+[[project]]
+id = 580642043
+repo = "oobabooga/textgen"
+category = "chat"
+tags = ["web-ui", "local"]
+summary = "A browser interface (formerly text-generation-webui) for loading and chatting with local models across several backends."
+use_case = "Try different local model formats and generation settings from one web page."
+
+# ───────────────────────────── Image & video ─────────────────────────────
+
+[[project]]
+id = 527591471
+repo = "AUTOMATIC1111/stable-diffusion-webui"
+category = "image-video"
+tags = ["web-ui", "image-generation", "local", "gpu"]
+summary = "A widely used browser interface for Stable Diffusion image generation with a large extension ecosystem."
+use_case = "Generate and edit images locally with fine control over prompts, models and extensions."
+setup = "A discrete GPU is strongly recommended."
+
+[[project]]
+id = 589831718
+repo = "Comfy-Org/ComfyUI"
+category = "image-video"
+tags = ["node-editor", "image-generation", "video-generation", "local"]
+summary = "A node-based editor for building image and video generation pipelines as visual graphs."
+use_case = "Design a repeatable image-generation workflow and share it as a single file."
+setup = "A discrete GPU is strongly recommended."
+
+[[project]]
+id = 618058471
+repo = "facebookresearch/segment-anything"
+category = "image-video"
+tags = ["segmentation", "library", "research"]
+summary = "Meta's Segment Anything model code, which cuts out any object in an image from a click or a box."
+use_case = "Create masks for objects in photos to speed up annotation or editing."
+
+[[project]]
+id = 519577891
+repo = "upscayl/upscayl"
+category = "image-video"
+tags = ["desktop-app", "upscaling"]
+summary = "A desktop application that enlarges and sharpens images with AI upscaling models."
+use_case = "Enlarge low-resolution photos for print without using a cloud service."
+setup = "Needs a GPU with Vulkan support."
+
+[[project]]
+id = 676676006
+repo = "lllyasviel/Fooocus"
+category = "image-video"
+tags = ["web-ui", "image-generation", "beginner"]
+summary = "A simplified image generator that hides most settings so you can focus on the prompt."
+use_case = "Get good images quickly without learning dozens of sampler settings."
+
+[[project]]
+id = 387326890
+repo = "xinntao/Real-ESRGAN"
+category = "image-video"
+tags = ["upscaling", "restoration", "library"]
+summary = "Models and code for restoring and upscaling real-world images and video frames."
+use_case = "Batch-upscale a folder of images from the command line."
+
+[[project]]
+id = 498011141
+repo = "huggingface/diffusers"
+category = "image-video"
+tags = ["library", "image-generation", "video-generation"]
+summary = "Hugging Face's library of pretrained diffusion pipelines for images, video and audio."
+use_case = "Add image generation to a Python application with a few lines of code."
+
+[[project]]
+id = 595893961
+repo = "lllyasviel/ControlNet"
+category = "image-video"
+tags = ["research", "image-generation", "conditioning"]
+summary = "The original ControlNet code, which guides diffusion models with edges, poses or depth maps."
+use_case = "Generate images that follow the pose or layout of a reference picture."
+
+[[project]]
+id = 760231710
+repo = "hpcaitech/Open-Sora"
+category = "image-video"
+tags = ["video-generation", "research", "gpu"]
+summary = "An open project for training and running text-to-video generation models."
+use_case = "Experiment with open text-to-video generation on your own GPUs."
+setup = "Requires high-memory GPUs."
+
+[[project]]
+id = 525592995
+repo = "invoke-ai/InvokeAI"
+category = "image-video"
+tags = ["web-ui", "image-generation", "canvas"]
+summary = "A creative image-generation studio with a unified canvas for inpainting, outpainting and layers."
+use_case = "Iterate on artwork with layered editing and generation in one interface."
+
+[[project]]
+id = 656933936
+repo = "Stability-AI/generative-models"
+category = "image-video"
+tags = ["research", "image-generation", "video-generation"]
+summary = "Stability AI's reference code for its generative image and video models."
+use_case = "Run or study Stability's reference implementations directly."
+
+[[project]]
+id = 836642963
+repo = "black-forest-labs/flux"
+category = "image-video"
+tags = ["inference", "image-generation"]
+summary = "Minimal inference code for Black Forest Labs' FLUX image models."
+use_case = "Run FLUX text-to-image generation from Python with the official reference code."
+setup = "Model weights are downloaded separately and have their own licences."
+
+[[project]]
+id = 938717878
+repo = "Wan-Video/Wan2.1"
+category = "image-video"
+tags = ["video-generation", "gpu"]
+summary = "Code for the Wan 2.1 family of open video-generation models, including text-to-video and image-to-video."
+use_case = "Generate short video clips from a prompt or a still image on your own hardware."
+
+# ───────────────────────────── Speech & audio ─────────────────────────────
+
+[[project]]
+id = 537603333
+repo = "openai/whisper"
+category = "speech-audio"
+tags = ["stt", "library", "multilingual"]
+summary = "OpenAI's open speech-recognition model and Python package for transcribing and translating audio in many languages."
+use_case = "Transcribe interview recordings locally in their original language."
+
+[[project]]
+id = 541269386
+repo = "ggml-org/whisper.cpp"
+category = "speech-audio"
+tags = ["stt", "local", "cli", "apple-silicon"]
+summary = "A C/C++ port of Whisper that transcribes on CPUs and phones with low memory use."
+use_case = "Transcribe private recordings on a laptop with no Python installation."
+
+[[project]]
+id = 265612440
+repo = "coqui-ai/TTS"
+category = "speech-audio"
+tags = ["tts", "library", "voice-cloning"]
+summary = "A text-to-speech toolkit with many pretrained voices and models, including multilingual voice cloning."
+use_case = "Generate narration for a video in several languages locally."
+setup = "Last pushed in 2024. Check community forks for maintenance."
+
+[[project]]
+id = 806709826
+repo = "2noise/ChatTTS"
+category = "speech-audio"
+tags = ["tts", "conversational"]
+summary = "A text-to-speech model designed for natural, conversational dialogue in English and Chinese."
+use_case = "Give a chatbot a more natural-sounding spoken voice."
+
+[[project]]
+id = 619521008
+repo = "RVC-Project/Retrieval-based-Voice-Conversion-WebUI"
+category = "speech-audio"
+tags = ["voice-conversion", "web-ui"]
+summary = "A web interface for training and running voice-conversion models from small amounts of audio."
+use_case = "Convert a recording into another consenting speaker's voice for a creative project."
+
+[[project]]
+id = 624994625
+repo = "suno-ai/bark"
+category = "speech-audio"
+tags = ["tts", "audio-generation"]
+summary = "A generative audio model that produces speech, music snippets and sound effects from text."
+use_case = "Prototype expressive voice lines, including laughter and pauses."
+
+[[project]]
+id = 725089041
+repo = "myshell-ai/OpenVoice"
+category = "speech-audio"
+tags = ["tts", "voice-cloning"]
+summary = "Instant voice cloning from a short reference clip, with control over style and language."
+use_case = "Clone your own voice to narrate content in another language."
+
+[[project]]
+id = 702796244
+repo = "fishaudio/fish-speech"
+category = "speech-audio"
+tags = ["tts", "voice-cloning", "multilingual"]
+summary = "A multilingual text-to-speech system with zero-shot voice cloning."
+use_case = "Generate natural speech in several languages from a short voice sample."
+setup = "Check the licence terms for model weights before commercial use."
+
+[[project]]
+id = 600368121
+repo = "SYSTRAN/faster-whisper"
+category = "speech-audio"
+tags = ["stt", "library", "fast"]
+summary = "A reimplementation of Whisper on the CTranslate2 engine that transcribes faster and uses less memory."
+use_case = "Transcribe a large backlog of audio files on a single machine."
+
+[[project]]
+id = 576103395
+repo = "m-bain/whisperX"
+category = "speech-audio"
+tags = ["stt", "diarization", "timestamps"]
+summary = "Whisper transcription with accurate word-level timestamps and speaker labels."
+use_case = "Produce subtitles or meeting transcripts that show who said what and when."
+
+[[project]]
+id = 650945129
+repo = "facebookresearch/audiocraft"
+category = "speech-audio"
+tags = ["music-generation", "audio-generation", "research"]
+summary = "Meta's library for audio generation research, including MusicGen for music and AudioGen for sound effects."
+use_case = "Generate background music from a text description."
+
+[[project]]
+id = 531380835
+repo = "k2-fsa/sherpa-onnx"
+category = "speech-audio"
+tags = ["stt", "tts", "embedded", "mobile"]
+summary = "Offline speech recognition, synthesis and related tasks on embedded devices, phones and servers, without an internet connection."
+use_case = "Add offline voice commands to an Android app or a Raspberry Pi."
+
+[[project]]
+id = 587499842
+repo = "rhasspy/piper"
+category = "speech-audio"
+tags = ["tts", "local", "embedded"]
+summary = "A fast, local neural text-to-speech system that runs well on a Raspberry Pi."
+use_case = "Existing home-automation voices. Check the repository for its successor before starting new work."
+
+[[project]]
+id = 53344691
+repo = "pyannote/pyannote-audio"
+category = "speech-audio"
+tags = ["diarization", "library"]
+summary = "A toolkit for speaker diarization: working out who spoke when in a recording."
+use_case = "Split a podcast recording into segments labelled by speaker."
+setup = "Some pretrained pipelines require accepting terms on Hugging Face."
+
+[[project]]
+id = 915054134
+repo = "hexgrad/kokoro"
+category = "speech-audio"
+tags = ["tts", "lightweight"]
+summary = "Inference code for Kokoro, a small open-weight text-to-speech model with good quality for its size."
+use_case = "Add fast, lightweight speech output to an app running on modest hardware."
+
+[[project]]
+id = 823430322
+repo = "QwenAudio/CosyVoice"
+category = "speech-audio"
+tags = ["tts", "voice-cloning", "multilingual"]
+summary = "A multilingual speech-generation model family with voice cloning and streaming output."
+use_case = "Stream generated speech with low latency in a voice assistant."
+
+# ───────────────────── Model development & evaluation ─────────────────────
+
+[[project]]
+id = 155220641
+repo = "huggingface/transformers"
+category = "model-dev"
+tags = ["library", "training", "inference"]
+summary = "The standard Python library for loading, running and fine-tuning thousands of pretrained models for text, vision and audio."
+use_case = "Load an open model from the Hugging Face Hub and fine-tune it on your own data."
+
+[[project]]
+id = 725205304
+repo = "unslothai/unsloth"
+category = "model-dev"
+tags = ["fine-tuning", "efficiency", "gpu"]
+summary = "Speeds up language-model fine-tuning and reduces memory use through hand-written kernels."
+use_case = "Fine-tune a model on a single consumer GPU or a free notebook."
+
+[[project]]
+id = 582822129
+repo = "karpathy/nanoGPT"
+category = "model-dev"
+tags = ["training", "education", "minimal"]
+summary = "A minimal, readable codebase for training and fine-tuning medium-sized GPT models."
+use_case = "Learn how GPT training works end to end by running and modifying a small codebase."
+
+[[project]]
+id = 235860204
+repo = "deepspeedai/DeepSpeed"
+category = "model-dev"
+tags = ["training", "distributed", "gpu"]
+summary = "A deep-learning optimisation library for training and serving very large models across many GPUs."
+use_case = "Train a model too large for one GPU's memory by sharding it across a cluster."
+
+[[project]]
+id = 642497346
+repo = "langfuse/langfuse"
+category = "model-dev"
+tags = ["observability", "evaluation", "self-hosted"]
+summary = "An observability platform for model applications that records traces, prompts, costs and evaluation scores."
+use_case = "Find out which prompts in production are slow, expensive or poorly rated."
+
+[[project]]
+id = 633927609
+repo = "promptfoo/promptfoo"
+category = "model-dev"
+tags = ["evaluation", "testing", "red-teaming", "cli"]
+summary = "A CLI and library for testing prompts and models against test cases, and for security red-teaming."
+use_case = "Run prompt regression tests in CI before shipping a prompt change."
+
+[[project]]
+id = 570384908
+repo = "huggingface/peft"
+category = "model-dev"
+tags = ["fine-tuning", "library", "lora"]
+summary = "Parameter-efficient fine-tuning methods, such as LoRA, that train small adapters instead of the full model."
+use_case = "Adapt a large model to your domain on limited hardware."
+
+[[project]]
+id = 250510075
+repo = "huggingface/trl"
+category = "model-dev"
+tags = ["fine-tuning", "rlhf", "library"]
+summary = "A library for post-training language models with supervised fine-tuning, preference optimisation and reinforcement learning."
+use_case = "Align a model to preferred answers using DPO on your own preference data."
+
+[[project]]
+id = 592489166
+repo = "openai/evals"
+category = "model-dev"
+tags = ["evaluation", "benchmark"]
+summary = "OpenAI's framework and registry of benchmarks for evaluating models and model-based systems."
+use_case = "Write a custom eval to measure a model on your own task."
+
+[[project]]
+id = 290909192
+repo = "EleutherAI/lm-evaluation-harness"
+category = "model-dev"
+tags = ["evaluation", "benchmark"]
+summary = "A widely used framework for running standard academic benchmarks against language models."
+use_case = "Compare a fine-tuned model with its base model on the same benchmark suite."
+
+[[project]]
+id = 636372163
+repo = "Lightning-AI/litgpt"
+category = "model-dev"
+tags = ["training", "fine-tuning", "inference"]
+summary = "Recipes to pretrain, fine-tune and deploy many open language models with readable, hackable code."
+use_case = "Fine-tune and serve an open model with a single command-line tool."
+
+[[project]]
+id = 627727693
+repo = "axolotl-ai-cloud/axolotl"
+category = "model-dev"
+tags = ["fine-tuning", "config-driven"]
+summary = "A configuration-driven tool for fine-tuning language models with many methods and dataset formats."
+use_case = "Describe a fine-tuning run in one YAML file and repeat it reliably."
+
+[[project]]
+id = 136202695
+repo = "mlflow/mlflow"
+category = "model-dev"
+tags = ["mlops", "tracking", "evaluation", "observability"]
+summary = "An open-source platform for tracking experiments, packaging models and evaluating and tracing AI applications."
+use_case = "Track fine-tuning experiments and compare their evaluation results in one dashboard."
+
+[[project]]
+id = 646410686
+repo = "hiyouga/LlamaFactory"
+category = "model-dev"
+tags = ["fine-tuning", "web-ui", "no-code"]
+summary = "A unified fine-tuning toolkit (formerly LLaMA-Factory) for many open models, with a web interface for configuring runs."
+use_case = "Fine-tune a model through a browser form instead of writing training code."
+
+[[project]]
+id = 707869465
+repo = "meta-pytorch/torchtune"
+category = "model-dev"
+tags = ["fine-tuning", "pytorch", "library"]
+summary = "A PyTorch-native library for fine-tuning language models with simple, composable recipes."
+use_case = "Fine-tune a model in plain PyTorch without a higher-level trainer framework."
+
+# ───────────────────────────── Manual exclusions ─────────────────────────────
+# Kept so the next discovery import cannot silently re-add them.
+
+[[exclusion]]
+id = 574523116
+repo = "f/prompts.chat"
+reason = "Prompt collection, not a runnable tool (link-list rule)."
+date = "2026-12-21"
+
+[[exclusion]]
+id = 793375104
+repo = "Shubhamsaboo/awesome-llm-apps"
+reason = "Curated list of example apps (link-list rule)."
+date = "2026-12-21"
+
+[[exclusion]]
+id = 655806940
+repo = "microsoft/generative-ai-for-beginners"
+reason = "Course material (course rule)."
+date = "2026-12-21"
