@@ -722,6 +722,56 @@
     }
   });
 
+  /* ---------- keyboard shortcuts ---------- */
+  // Matched on the physical key (e.code) so they also work with a Greek or other non-Latin layout.
+  const GOTO = { KeyH: ["#/", "Home"], KeyF: ["#/finder", "Finder"], KeyT: ["#/tools", "All tools"],
+    KeyR: ["#/tools?sort=growth", "Trending"], KeyN: ["#/tools?sort=new", "New"], KeyS: ["#/favorites", "Favorites"] };
+  let gAt = 0;
+
+  function shortcutHelp() {
+    let d = document.getElementById("keys");
+    if (!d) {
+      const row = (keys, what) => `<div><dt>${keys}</dt><dd>${what}</dd></div>`;
+      d = document.createElement("dialog");
+      d.id = "keys"; d.className = "keys"; d.setAttribute("aria-labelledby", "keys-h");
+      d.innerHTML = `<h2 id="keys-h">Keyboard shortcuts</h2><dl>${row("<kbd>/</kbd>", "Search")}${
+        Object.entries(GOTO).map(([code, [, name]]) => row(`<kbd>g</kbd> <kbd>${code.slice(3).toLowerCase()}</kbd>`, "Go to " + name)).join("")
+      }${row("<kbd>d</kbd>", "Light or dark theme")}${row("<kbd>?</kbd>", "Show this list")}${row("<kbd>Esc</kbd>", "Close, or leave a text field")}</dl>
+        <form method="dialog"><button class="btn">Close</button></form>`;
+      document.body.appendChild(d);
+    }
+    if (d.open) d.close(); else d.showModal();
+  }
+
+  function focusSearch() {
+    const find = () => $app.querySelector("#home-q, #finder-q, #f-q");
+    if (find()) return find().focus();
+    go("#/tools");
+    setTimeout(() => find() && find().focus(), 50);
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    const t = e.target;
+    if (t.closest && t.closest("input:not([type=checkbox]), textarea, select, [contenteditable=true]")) {
+      if (e.key === "Escape") t.blur();
+      return;
+    }
+    const dialog = document.querySelector("#keys[open]");
+    if (e.code === "Slash" || e.key === "?") {
+      e.preventDefault();
+      if (e.shiftKey || e.key === "?") shortcutHelp(); else if (!dialog) focusSearch();
+      return;
+    }
+    if (dialog) return; // the browser closes it on Esc
+    if (gAt && Date.now() - gAt < 1500 && GOTO[e.code]) { e.preventDefault(); gAt = 0; go(GOTO[e.code][0]); return; }
+    gAt = e.code === "KeyG" ? Date.now() : 0;
+    if (e.code === "KeyD" && !e.repeat) document.querySelector(".theme-btn").click();
+  });
+  document.addEventListener("click", (e) => {
+    if (e.target.closest && e.target.closest("[data-action=keys]")) shortcutHelp();
+  });
+
   applyTheme(currentTheme()); updateFavCount();
   window.addEventListener("hashchange", render);
 
