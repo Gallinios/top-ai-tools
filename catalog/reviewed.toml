@@ -1780,3 +1780,425 @@ id = 1383809012
 repo = "yetone/magpie"
 reason = "Pools paid subscriptions across providers; terms risk, not reviewed."
 date = "2026-12-22"
+
+[[project]]
+id = 666299222
+repo = "openinterpreter/openinterpreter"
+category = "agents"
+tags = ["desktop", "terminal"]
+summary = "An open-source agent for the desktop and terminal that can run open models locally or through a provider you choose."
+use_case = "Hand a multi-step task on your computer to an agent that runs a model you pick."
+
+[[project]]
+id = 1166102148
+repo = "DeusData/codebase-memory-mcp"
+category = "coding"
+tags = ["mcp", "code-graph"]
+summary = "A local index that turns code, docs and infrastructure files into a graph that coding agents can query over MCP."
+use_case = "Let a coding agent find the related parts of a large repository."
+
+[[project]]
+id = 474839179
+repo = "hiroi-sora/Umi-OCR"
+category = "search-retrieval"
+tags = ["ocr", "offline"]
+summary = "A free offline OCR program for screenshots, batches of images and PDF files."
+use_case = "Pull the text out of scanned pages without uploading them."
+
+[[project]]
+id = 575865240
+repo = "AstrBotDevs/AstrBot"
+category = "chat"
+tags = ["chatbot", "messaging"]
+summary = "A framework for running an AI assistant inside messaging apps, with plugins and many model providers."
+use_case = "Add an assistant to a Telegram or Discord community."
+
+[[project]]
+id = 522158088
+repo = "zhayujie/CowAgent"
+category = "agents"
+tags = ["assistant", "memory"]
+summary = "A self-hosted personal assistant that plans tasks, runs tools and keeps memory across several chat channels."
+use_case = "Run one assistant that you can message from different apps."
+
+[[project]]
+id = 1222527844
+repo = "ifixai-ai/iFixAi"
+category = "model-dev"
+tags = ["evaluation", "agents"]
+summary = "A command-line audit that checks whether an AI agent does what it is supposed to do."
+use_case = "Test an agent's behaviour before putting it into use."
+
+[[project]]
+id = 1497050842
+repo = "walidboulanouar/freefall"
+category = "agents"
+tags = ["voice", "macos", "computer-use"]
+summary = "A voice and screen agent for macOS that clicks through tasks you describe aloud, using a model you choose."
+use_case = "Control Mac apps by talking."
+
+[[project]]
+id = 1057664813
+repo = "OpenBMB/VoxCPM"
+category = "speech-audio"
+tags = ["text-to-speech", "multilingual"]
+summary = "A multilingual text-to-speech model and toolkit with voice design and cloning."
+use_case = "Generate narration in several languages."
+
+[[project]]
+id = 1164477708
+repo = "mksglu/context-mode"
+category = "coding"
+tags = ["plugin", "context"]
+summary = "A local plugin that keeps large tool output out of a coding agent's context window and makes it searchable."
+use_case = "Run longer coding sessions without filling the context."
+
+[[project]]
+id = 652712035
+repo = "lyogavin/airllm"
+category = "local-models"
+tags = ["inference", "low-memory"]
+summary = "A library that runs very large language models on a GPU with little memory by loading them in pieces."
+use_case = "Try a large model on a 4 GB graphics card."
+
+[[project]]
+id = 71932349
+repo = "ray-project/ray"
+category = "model-dev"
+tags = ["distributed", "training"]
+summary = "A distributed compute engine with libraries for training, tuning and serving machine learning models."
+use_case = "Spread a training job across several machines."
+
+[[project]]
+id = 931352845
+repo = "linshenkx/prompt-optimizer"
+category = "model-dev"
+tags = ["prompts"]
+summary = "A tool that rewrites and tests prompts to get better answers from language models."
+use_case = "Improve a prompt and compare the results side by side."
+
+[[project]]
+id = 1128123594
+repo = "volcengine/OpenViking"
+category = "search-retrieval"
+tags = ["agent-memory", "rag"]
+summary = "A context database that keeps an agent's memory, knowledge and skills in one place."
+use_case = "Give an agent knowledge that persists between sessions."
+
+[[project]]
+id = 931888694
+repo = "cjpais/Handy"
+category = "speech-audio"
+tags = ["dictation", "offline"]
+summary = "A desktop speech-to-text app that works entirely offline."
+use_case = "Dictate into any text field without sending audio anywhere."
+
+[[project]]
+id = 1161163182
+repo = "tinyhumansai/openhuman"
+category = "agents"
+tags = ["local-first", "orchestration"]
+summary = "A lightweight agent harness written in Rust and designed to run many agents on modest hardware."
+use_case = "Run a group of agents on a small server."
+
+[[project]]
+id = 838253246
+repo = "microsoft/BitNet"
+category = "local-models"
+tags = ["inference", "quantization"]
+summary = "Microsoft's inference framework for 1-bit language models."
+use_case = "Run a 1-bit model efficiently on a CPU."
+
+[[project]]
+id = 1125856365
+repo = "can1357/oh-my-pi"
+category = "coding"
+tags = ["terminal", "agent"]
+summary = "A terminal coding agent with IDE features built in that works with several model providers."
+use_case = "Edit and debug a project from the terminal with an agent."
+
+[[project]]
+id = 1158588224
+repo = "AlexsJones/llmfit"
+category = "local-models"
+tags = ["hardware", "cli"]
+summary = "A command-line tool that reports which language models will run on your hardware."
+use_case = "Choose a local model before downloading it."
+
+[[project]]
+id = 944414751
+repo = "ahujasid/mcp-for-blender"
+category = "agents"
+tags = ["mcp", "3d", "blender"]
+summary = "A community add-on that lets a language model control Blender through MCP."
+use_case = "Build a rough 3D scene from a written description."
+
+[[project]]
+id = 952688112
+repo = "microsoft/playwright-mcp"
+category = "agents"
+tags = ["mcp", "browser"]
+summary = "An MCP server that lets AI agents operate a browser through Playwright."
+use_case = "Have an agent fill in and check a web form."
+
+[[project]]
+id = 1130809465
+repo = "Yeachan-Heo/oh-my-claudecode"
+category = "coding"
+tags = ["claude-code", "multi-agent"]
+summary = "An add-on for Claude Code that coordinates several agents working in parallel."
+use_case = "Split a large change among agents."
+
+[[project]]
+id = 958531089
+repo = "VectifyAI/PageIndex"
+category = "search-retrieval"
+tags = ["rag", "documents"]
+summary = "A retrieval system that builds a tree index of documents and reasons over it instead of using vectors."
+use_case = "Answer questions about long reports."
+
+[[project]]
+id = 712111618
+repo = "datalab-to/marker"
+category = "search-retrieval"
+tags = ["pdf", "ocr"]
+summary = "A converter that turns PDFs and other documents into Markdown or JSON."
+use_case = "Prepare a PDF collection for search."
+
+[[project]]
+id = 866513204
+repo = "HKUDS/LightRAG"
+category = "search-retrieval"
+tags = ["rag", "knowledge-graph"]
+summary = "A retrieval-augmented generation framework that combines a knowledge graph with vector search."
+use_case = "Ask questions that connect facts across documents."
+
+[[project]]
+id = 1137711311
+repo = "codewhale-hq/Codewhale"
+category = "coding"
+tags = ["terminal", "agent"]
+summary = "An open-source coding agent for the terminal, web and desktop."
+use_case = "Ask an agent to make and test a change in your project."
+
+[[project]]
+id = 1226123343
+repo = "virgiliojr94/book-to-skill"
+category = "agents"
+tags = ["skills", "documents"]
+summary = "A tool that turns books and documents into skills that AI agents load when needed."
+use_case = "Give an agent the knowledge in a technical manual."
+
+[[project]]
+id = 1024118326
+repo = "Tencent/WeKnora"
+category = "search-retrieval"
+tags = ["rag", "wiki"]
+summary = "A knowledge platform that turns raw documents into searchable answers, an agent and a self-updating wiki."
+use_case = "Build a question-answering base for a team."
+
+[[project]]
+id = 1016323751
+repo = "google/langextract"
+category = "search-retrieval"
+tags = ["extraction", "python"]
+summary = "A Python library that extracts structured data from text with a language model and links each item to its source."
+use_case = "Turn free-text notes into a table you can check."
+
+[[project]]
+id = 143328315
+repo = "mindsdb/mindshub"
+category = "chat"
+tags = ["workspace", "open-models"]
+summary = "A workspace for giving tasks to open models from one interface."
+use_case = "Work with several open models in one place."
+
+[[project]]
+id = 640079149
+repo = "The-Vibe-Company/quivr"
+category = "search-retrieval"
+tags = ["search", "monitoring"]
+summary = "An engine that ingests content streams and offers hybrid search and alerts over them."
+use_case = "Get alerted when new items match a topic."
+
+[[project]]
+id = 918932603
+repo = "bytedance/UI-TARS-desktop"
+category = "agents"
+tags = ["gui-agent", "multimodal"]
+summary = "A multimodal agent stack that operates graphical interfaces from natural-language instructions."
+use_case = "Automate a task in a desktop app that has no API."
+
+[[exclusion]]
+id = 1410961834
+repo = "BaaRai/ARTEX"
+reason = "Autonomous penetration-testing system; offensive security is outside the directory"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 1229774092
+repo = "elementalsouls/Claude-BugHunter"
+reason = "Skill bundle for offensive security work"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 1061041576
+repo = "p-e-w/heretic"
+reason = "Removes safety behaviour from models"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 638513786
+repo = "Anil-matcha/Open-Generative-AI"
+reason = "Advertised as an image and video generator with no content filters"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 1209343409
+repo = "h4ckf0r0day/obscura"
+reason = "Headless browser aimed at evading bot detection"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 1180745961
+repo = "JCodesMore/ai-website-cloner-template"
+reason = "Template for cloning other websites"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 587586087
+repo = "LC044/WeChatMsg"
+reason = "Extracts private chat histories"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 631567741
+repo = "chatanywhere/GPT_API_free"
+reason = "Hosted API offer rather than a runnable tool"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 1118601518
+repo = "Wei-Shaw/sub2api"
+reason = "Relay for sharing and reselling model subscriptions"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 1198306812
+repo = "HKUDS/Vibe-Trading"
+reason = "Trading agent; financial trading is outside the eight categories"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 1100776768
+repo = "anthropics/claude-plugins-official"
+reason = "Directory of plugins, not a single tool"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 156157055
+repo = "GokuMohandas/Made-With-ML"
+reason = "Course material"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 1092047360
+repo = "luongnv89/claude-howto"
+reason = "Guide"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 876064934
+repo = "patchy631/ai-engineering-hub"
+reason = "Collection of tutorials"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 1000362065
+repo = "github/awesome-copilot"
+reason = "Curated list"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 906251482
+repo = "ashishpatel26/500-AI-Agents-Projects"
+reason = "Curated list"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 1025856648
+repo = "wshobson/agents"
+reason = "Collection of prompts and plugins"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 1155965274
+repo = "Donchitos/Claude-Code-Game-Studios"
+reason = "Collection of prompts and skills"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 1201730379
+repo = "alchaincyf/nuwa-skill"
+reason = "Single prompt skill"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 458648791
+repo = "paperless-ngx/paperless-ngx"
+reason = "Document manager; AI is not its main purpose"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 159152904
+repo = "jeecgboot/JeecgBoot"
+reason = "General low-code platform"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 664013991
+repo = "gitroomhq/postiz-app"
+reason = "Social media scheduler; AI is not its main purpose"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 235901813
+repo = "PostHog/posthog"
+reason = "Product analytics platform"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 352933140
+repo = "ToolJet/ToolJet"
+reason = "General internal-tool builder"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 667110339
+repo = "drawdb-io/drawdb"
+reason = "Database diagram editor, not an AI tool"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 266231149
+repo = "logseq/logseq"
+reason = "Note-taking app; AI is not its main purpose"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 92111509
+repo = "TriliumNext/Trilium"
+reason = "Note-taking app; AI is not its main purpose"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 291438522
+repo = "siyuan-note/siyuan"
+reason = "Note-taking app; AI is not its main purpose"
+date = "2026-12-28"
+
+[[exclusion]]
+id = 1481116531
+repo = "wrong-nebula/sculta"
+reason = "3D modelling engine; outside the eight categories"
+date = "2026-12-28"
