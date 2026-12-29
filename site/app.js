@@ -602,7 +602,7 @@
       <h2>Contact</h2>
       <p>${DATA.site.contact_email ? `Email <a href="mailto:${esc(DATA.site.contact_email)}">${esc(DATA.site.contact_email)}</a>, or open an issue.` : `Open an issue on the <a href="${esc(DATA.site.repo_url)}" rel="noopener" target="_blank">project repository</a>.`}</p>
       <h2>Privacy</h2>
-      <p>No accounts, no cookies and no advertising. We count page views, searches that return no results, guide reads and clicks through to GitHub as anonymous totals. We never store what you type into search. If we later test advertising, this section will be updated before any ad appears, and visitors in the EEA, UK and Switzerland will be asked for consent through a certified consent platform before personalised ads are shown.</p>
+      <p>No accounts, no cookies and no advertising. We measure visits and page speed with Cloudflare Web Analytics, which uses no cookies or local storage. A Finder search is part of the page address, so avoid typing personal details there. If we later test advertising, this section will be updated before any ad appears, and visitors in the EEA, UK and Switzerland will be asked for consent through a certified consent platform before personalised ads are shown.</p>
       <h2>Credits</h2>
       <p>${esc(DATA.site.credit)}. Project data from the GitHub REST API. Summaries are written for this site.</p>
       </article>`,

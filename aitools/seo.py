@@ -54,6 +54,7 @@ def _page(base: str, path: str, title: str, desc: str, body: str, jsonld: dict |
 </main>
 <footer class="site-foot"><div class="wrap foot-row"><p>Star counts from the GitHub REST API. Summaries are written for this site. Rankings are never paid for.</p>
 <p><a href="{base}/#/about">Corrections and privacy</a></p></div></footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "08b4386debcd4ad18ac3b1c59b9b98f2"}}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
 """
